@@ -22,7 +22,11 @@ const variants = set.children.map(c => ({
     name: k.name, type: k.type, x: k.x, y: k.y, width: k.width, height: k.height,
     hasImage: !!(k.fills && k.fills[0] && k.fills[0].type === "IMAGE"),
     characters: k.type === "TEXT" ? k.characters : null,
-    fontSize: k.type === "TEXT" ? k.fontSize : null
+    fontSize: k.type === "TEXT" ? k.fontSize : null,
+    effects: (k.effects || []).map(e => ({ type: e.type, visible: e.visible, radius: e.radius,
+      spread: e.spread, offset: { x: e.offset ? e.offset.x : 0, y: e.offset ? e.offset.y : 0 },
+      color: e.color ? { r: e.color.r, g: e.color.g, b: e.color.b, a: e.color.a } : null,
+      showShadowBehindNode: e.showShadowBehindNode }))
   }))
 }));
 const pages = figma.root.children.map(p => ({
@@ -34,6 +38,33 @@ return { ok: true, setId: set.id, setName: set.name,
          pageId: set.parent ? set.parent.id : null,
          variants: variants, pages: pages };
 """
+
+
+def _glow_problems(effects, expected, tol=0.3):
+    shadows = [e for e in (effects or []) if e.get("type") == "DROP_SHADOW"]
+    if not shadows:
+        return ["missing DROP_SHADOW effect"]
+    e = shadows[0]
+    problems = []
+    if not e.get("visible", True):
+        problems.append("drop shadow not visible")
+    if abs(float(e.get("spread", 0) or 0)) > 0.001:
+        problems.append("spread=%s must be 0" % e.get("spread"))
+    if not e.get("showShadowBehindNode", False):
+        problems.append("showShadowBehindNode must be true")
+    exp_r = expected.get("radius")
+    if exp_r is not None and abs(float(e.get("radius", 0)) - float(exp_r)) > tol:
+        problems.append("radius %s != %s" % (e.get("radius"), exp_r))
+    c = e.get("color") or {}
+    exp_color = expected.get("color")
+    if exp_color:
+        for i, key in enumerate(("r", "g", "b")):
+            if abs(float(c.get(key, 0)) * 255 - float(exp_color[i])) > 2:
+                problems.append("color.%s mismatch" % key)
+    exp_a = expected.get("opacity")
+    if exp_a is not None and abs(float(c.get("a", 0)) - float(exp_a)) > 0.02:
+        problems.append("opacity %s != %s" % (c.get("a"), exp_a))
+    return problems
 
 
 def _pages_map(pages):
@@ -52,6 +83,8 @@ def main():
     parser.add_argument("--out", required=True, help="Audit report JSON")
     parser.add_argument("--snapshot-out", help="Write current page inventory JSON here")
     parser.add_argument("--geom-tolerance", type=float, default=0.75)
+    parser.add_argument("--glow-json", help="Glow record from figma_apply_glow.py — verify DROP_SHADOW glow on main titles")
+    parser.add_argument("--glow-tolerance", type=float, default=0.3)
     args = parser.parse_args()
 
     spec = json.loads(Path(args.spec).expanduser().read_text(encoding="utf-8"))
@@ -128,6 +161,25 @@ def main():
                     if not kl.get("hasImage"):
                         problems.append(f"{ml['name']} has no image fill")
         add_check(f"variant:{code}", len(problems) == 0, "; ".join(problems) if problems else "ok")
+
+    if args.glow_json:
+        glow = json.loads(Path(args.glow_json).expanduser().read_text(encoding="utf-8"))
+        exp = glow.get("effect") or {}
+        skip = {str(s).upper() for s in (glow.get("skipLanguages") or ["CN"])}
+        main_name = glow.get("mainLayerName") or "主标题"
+        for code in spec_langs:
+            if code in skip:
+                continue
+            v = by_code.get(code)
+            if not v:
+                add_check(f"glow:{code}", False, "variant not found")
+                continue
+            main = next((k for k in (v.get("children") or []) if k.get("name") == main_name), None)
+            if main is None:
+                add_check(f"glow:{code}", False, "layer %s not found" % main_name)
+                continue
+            problems = _glow_problems(main.get("effects") or [], exp, args.glow_tolerance)
+            add_check(f"glow:{code}", len(problems) == 0, "; ".join(problems) if problems else "ok")
 
     pages = result.get("pages") or []
     if args.snapshot_out:

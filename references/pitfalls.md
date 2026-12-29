@@ -96,3 +96,8 @@
 - 根因：Mivo 主标题是位图，不是可编辑 TEXT；只有副标题/活动时间/日期是 TEXT。
 - 处理：开工前确认主标题是否要求可编辑；需要可编辑就得换方案，不能默认 Mivo 能满足。
 
+### 15. Figma 外发光（投影）整块发光 / 马赛克
+
+- 症状：用 Drop shadow 给主标题补外发光时整条矩形发亮；或边缘出现马赛克。
+- 根因：把 PSD 的 choke（如 6%）直接换算成 Figma spread 会让投影按 bounding box 铺满；未勾选「显示在透明区域后面」（`showShadowBehindNode=false`）会马赛克。
+- 处理：spread 必须 0；勾选「显示在透明区域后面」（`showShadowBehindNode=true`）；用 `figma_apply_glow.py` 批量设置，`figma_audit.py --glow-json` 复核；CN 原图自带发光，不动。

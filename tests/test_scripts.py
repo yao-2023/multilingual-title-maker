@@ -554,6 +554,39 @@ class PsdMetaCacheTests(unittest.TestCase):
 
 
 
+class GlowTests(unittest.TestCase):
+    def test_apply_glow_dry_run(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            res = run_script("figma_apply_glow.py", "--component-set-id", "1:1",
+                             "--radius", "2.5", "--color", "FEFDD9", "--opacity", "79",
+                             "--out", root / "glow.json", "--dry-run")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            data = json.loads((root / "glow.json").read_text(encoding="utf-8"))
+            eff = data["effect"]
+            self.assertEqual(eff["type"], "DROP_SHADOW")
+            self.assertEqual(eff["spread"], 0)
+            self.assertTrue(eff["showShadowBehindNode"])
+            self.assertEqual(eff["radius"], 2.5)
+            self.assertEqual(eff["color"], [254, 253, 217])
+            self.assertEqual(data["skipLanguages"], ["CN"])
+
+    def test_glow_problems(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import figma_audit
+        good = [{"type": "DROP_SHADOW", "visible": True, "radius": 2.5, "spread": 0,
+                 "color": {"r": 254 / 255, "g": 253 / 255, "b": 217 / 255, "a": 0.79},
+                 "showShadowBehindNode": True}]
+        exp = {"radius": 2.5, "color": [254, 253, 217], "opacity": 0.79}
+        self.assertEqual(figma_audit._glow_problems(good, exp), [])
+        bad = [{"type": "DROP_SHADOW", "visible": True, "radius": 2.5, "spread": 0.06,
+                "color": good[0]["color"], "showShadowBehindNode": False}]
+        probs = figma_audit._glow_problems(bad, exp)
+        self.assertTrue(any("spread" in p for p in probs))
+        self.assertTrue(any("showShadowBehindNode" in p for p in probs))
+
+
+
 if __name__ == "__main__":
     unittest.main()
 

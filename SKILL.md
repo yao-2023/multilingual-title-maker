@@ -63,6 +63,20 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 
 见 `references/mivo-prompt-template.md`：提示词硬约束（“纹理照抄参考图”等）+ 完整样式参考图（仅关闭 Outer Glow、不裁边）+ 任务级负向约束；生成后必须做 copy / edge / style 校验 + 人工逐字核对。模板里禁止把任务级负向约束（如“不要额外棕色描边”）写死成通用规则。
 
+## 规范五：外发光还原（Figma 投影）
+
+主标题外发光不烘焙在图片里（拆层/换行时按旧规则关闭），交付前在 Figma 里用原生 **投影（Drop shadow）** 补回来（Figma 没有独立的「外发光」）：
+
+- 对象：非 CN 变体的 `主标题` 图层（CN 原图自带发光，不动）。
+- 参数（按 CN 参考 PSD 的 OuterGlow 换算）：
+  - 位置 X / Y = `0` / `0`
+  - 模糊 ≈ PSD OuterGlow size × 主标题缩放（例：9 × 592/1531 ≈ 3.5；实测 2.5 更接近简中观感）
+  - 扩展 = **0**（PS choke 百分比直接换算成 Figma spread 会让投影按整个矩形铺成亮带）
+  - 颜色 / 不透明度 = PSD 外发光（例 `#FEFDD9` / 79%）
+  - **必须勾选「显示在透明区域后面」**（`showShadowBehindNode: true`）——不勾会马赛克
+- 用 `figma_apply_glow.py` 批量设置，参数与节点记到 `figma-glow.json`，供复核和复用。
+
+
 ## 流程（Pipeline）
 
 1. 收集输入 + 确认授权（见上）。
@@ -71,8 +85,9 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 4. Mivo 生成 11 语言主标题（模板 + 参考图）；`check_generated_title.py` 做四边/四角 alpha、safe margin、接缝、颜色统计；人工逐字核对文案；不合格重生成。
 5. 用 transform 计算每语言各层矩形；`compose_frames.py` 出本地预览；`validate_outputs.py` 校验。
 6. 写 Figma：`figma_build_component_set.py` 一步建 COMPONENT → `combineAsVariants` → 重命名 `语言=XX` → 校验 `variantGroupProperties`；`upload_assets.py` 按 hash 批量上传；副标题写 TEXT（先查字体）。
-7. 写后 `figma_audit.py` 跨页 audit；截图（≤1x）用于布局验收，像素核对用 2x 导出/原图资产。
-8. 交付预览总览图 + 组件集截图 + 验收报告。
+7. 外发光还原：`figma_apply_glow.py` 给非 CN 变体 `主标题` 加 Figma 投影（`--radius`、`--color`、`--opacity`、`--spread 0`，默认跳过 CN），输出 `figma-glow.json`。
+8. 写后复核：`figma_audit.py` 跨页 audit，带 `--glow-json figma-glow.json` 复核外发光参数（DROP_SHADOW、spread=0、showShadowBehindNode=true、半径/颜色/不透明度）；截图（≤1x）用于布局验收，像素核对用 2x 导出/原图资产。
+9. 交付预览总览图 + 组件集截图 + 验收报告。
 
 ## 校验门（Gate，必须全过）
 
@@ -80,14 +95,14 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 - 标题切边校验通过（四边/四角 alpha=0，安全边距 ≥3–5%）
 - 命名 / 尺寸 / 合同校验通过
 - 组件集变体正确（12 变体、属性 `语言`、同尺寸、无重复组件集）
-- 写后跨页 audit 通过
+- 写后跨页 audit 通过（含外发光复核：非 CN 变体主标题为 DROP_SHADOW，spread=0、showShadowBehindNode=true，半径/颜色/透明度符合换算参数）
 - 人工文案核对通过（逐字）
 
 ## Scripts
 
 脚本清单与接口见 `references/script-inventory.md`（P0 优先）：
 
-- P0（全部已实现）：`inspect_psd.py`、`extract_title_layers.py`、`validate_deco_layers.py`、`check_generated_title.py`、`mivo_prompt_builder.py`、`compose_frames.py`、`validate_outputs.py`、`figma_build_component_set.py`、`figma_audit.py`
+- P0（全部已实现）：`inspect_psd.py`、`extract_title_layers.py`、`validate_deco_layers.py`、`check_generated_title.py`、`mivo_prompt_builder.py`、`compose_frames.py`、`validate_outputs.py`、`figma_build_component_set.py`、`figma_apply_glow.py`、`figma_audit.py`
 - P1（全部已实现）：`upload_assets.py`、`screenshot.py`、`mivo_batch.py`、`orchestrator.py`
 - P2（全部已实现）：`check_fonts.py`、`psd_meta_cache.py`
 

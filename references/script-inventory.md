@@ -21,7 +21,8 @@
 | `compose_frames.py` | ✅ 已实现 | 12 语言本地合成预览 + manifest | `layers.json` + spec → `out/` + `manifest.json` | 每语言一个唯一 transform（scale+offset）；每个装饰用自身 alpha bbox × transform 算矩形；副标题 TEXT 排版（塞不下才换行，最多 3 行） |
 | `validate_outputs.py` | ✅ 已实现 | 输出校验 | spec + manifest → `report.json` | 同尺寸、不越界、无空层、紧 bbox、比例/scaleMode、命名合同、副标题底包含文本 |
 | `figma_build_component_set.py` | ✅ 已实现 | Figma 组件集一步到位 | manifest + spec + 授权页 → component set → `report.json` | 直接建 COMPONENT → `combineAsVariants` → 重命名 `语言=XX` → 读 `variantGroupProperties` 校验；幂等；写前重读 |
-| `figma_audit.py` | ✅ 已实现 | 写后跨页 audit | spec + component set → `report.json` | 变体数/属性/尺寸/图层顺序/位置/图片 hash；未授权页面未变；旧母版未动 |
+| `figma_apply_glow.py` | ✅ 已实现 | 给非 CN 变体主标题加 Figma 投影（外发光） | component set → `figma-glow.json` | DROP_SHADOW：offset 0/0、spread 0、showShadowBehindNode=true；输出参数与节点 ID 供 audit 复核 |
+| `figma_audit.py` | ✅ 已实现 | 写后跨页 audit | spec + component set（可选 `--glow-json`）→ `report.json` | 变体数/属性/尺寸/图层顺序/位置/图片 hash；带 `--glow-json` 时复核主标题 DROP_SHADOW（spread=0、showShadowBehindNode=true、半径/颜色/透明度）；未授权页面未变 |
 
 ## P1（全部✅已实现）
 
@@ -174,13 +175,25 @@ python3 scripts/figma_build_component_set.py --spec task/deliverable-spec.json \
 - 流程：快照页面 → 建 12 个 frame（含子层）→ `createComponentFromNode` → `combineAsVariants` → 重命名 `语言=XX` → 按 nodeId 批量上传图片（自动裁 `crop`）→ 校验 `variantGroupProperties`。
 - 幂等：同 parent 下已有同名 COMPONENT_SET 时直接报错返回其 ID，不重复创建。
 
+### figma_apply_glow.py
+
+```bash
+python3 scripts/figma_apply_glow.py --component-set-id <setId> \
+  --file-key <fileKey> --helper task/figma_mcp.py \
+  --radius 2.5 --color FEFDD9 --opacity 79 --spread 0 \
+  --out task/figma-glow.json
+```
+
+- 给所有非 CN 变体的 `主标题` 设 Figma 投影（外发光）：offset 0/0、spread 0、showShadowBehindNode=true（「显示在透明区域后面」）。
+- `--dry-run` 只生成 glow json 不写 Figma；CN 原图自带发光，用 `--skip-languages CN`（默认）跳过。
+
 ### figma_audit.py
 
 ```bash
 python3 scripts/figma_audit.py --spec task/deliverable-spec.json \
   --manifest task/out-local/manifest.json --component-set-id <setId> \
   --file-key <fileKey> --helper task/figma_mcp.py \
-  --baseline task/out-local/baseline.json --out task/out-local/audit.json
+  --baseline task/out-local/baseline.json --glow-json task/figma-glow.json --out task/out-local/audit.json
 ```
 
 - 只读：核对 `语言` 变体属性 / 变体数 / 尺寸 / 子层名与顺序 / 几何 / 文本内容 / 图片填充；对比 baseline 确认其它页面未变。
@@ -268,6 +281,6 @@ python3 scripts/psd_meta_cache.py clear --cache task/psd-cache.json
 
 1. ✅ `inspect_psd.py`、`extract_title_layers.py`、`validate_deco_layers.py`、`check_generated_title.py`
 2. ✅ `mivo_prompt_builder.py`、`compose_frames.py`、`validate_outputs.py`
-3. ✅ `figma_build_component_set.py`、`figma_audit.py`
+3. ✅ `figma_build_component_set.py`、`figma_apply_glow.py`、`figma_audit.py`
 4. ✅ P1：`upload_assets.py`、`screenshot.py`、`mivo_batch.py`、`orchestrator.py`
 5. ✅ P2：`check_fonts.py`、`psd_meta_cache.py`

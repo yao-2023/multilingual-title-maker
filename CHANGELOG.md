@@ -2,6 +2,20 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.1] - 2026-12-29
+
+### 新增
+
+- `scripts/figma_apply_glow.py`：给非 CN 变体的 `主标题` 批量加 Figma 投影（外发光）—— DROP_SHADOW：offset 0/0、spread 0、showShadowBehindNode=true、颜色/不透明度按 PSD OuterGlow；输出 `figma-glow.json` 记录参数与节点。
+- `scripts/figma_audit.py --glow-json`：写后复核外发光（DROP_SHADOW 存在、spread=0、showShadowBehindNode=true、半径/颜色/透明度与 glow json 一致）。
+- `SKILL.md` 新增「规范五：外发光还原（Figma 投影）」与流程第 7 步 / 校验门；`references/deliverable-spec.md` 新增 `figma-glow.json` 小节；`references/pitfalls.md` 第 15 条。
+
+### 修复
+
+- Figma 无独立「外发光」→ 用投影（Drop shadow）实现；PS choke 不能直接换算为 Figma spread（会让投影按整个矩形铺成亮带），**spread 必须 0**；**必须勾选「显示在透明区域后面」**（`showShadowBehindNode: true`），否则马赛克。
+- 半径按 PSD OuterGlow size × 主标题缩放换算（9 × 592/1531 ≈ 3.5，实测 2.5 更接近简中观感）。
+
+
 ## [0.1.0] - 2026-12-29
 
 首次把《心动小镇》年终数据 KV 多语言标题字任务沉淀为独立 Skill（规范 + 参考文档 + 脚本 + 测试）。

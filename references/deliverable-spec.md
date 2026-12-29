@@ -58,4 +58,30 @@
 3. 每个图片层非空、紧 bbox、矩形比例与图片一致、在 frame 内。
 4. 文字层是 Figma TEXT（可编辑），不是图片；字体实际可用。
 5. 写后跨页 audit：未授权页面/旧母版/旧实例无变化；无重复组件集。
+6. 外发光（如有）：非 CN 变体主标题 DROP_SHADOW、spread=0、showShadowBehindNode=true，半径/颜色/透明度与 figma-glow.json 一致。
+
+## 外发光（可选，`figma-glow.json`）
+
+非 CN 变体的主标题如果需要还原 PSD 外发光：用 `figma_apply_glow.py` 产出 `figma-glow.json`：
+
+```json
+{
+  "componentSetId": "4025:15",
+  "skipLanguages": ["CN"],
+  "mainLayerName": "主标题",
+  "effect": {
+    "type": "DROP_SHADOW",
+    "offset": {"x": 0, "y": 0},
+    "radius": 2.5,
+    "spread": 0,
+    "color": [254, 253, 217],
+    "opacity": 0.79,
+    "showShadowBehindNode": true
+  },
+  "nodes": {"TC": "4010:2", "EN": "2829:21"}
+}
+```
+
+- `radius` ≈ PSD OuterGlow size × 主标题缩放（实测 2.5 更贴近简中观感）；`spread` 必须 0；`showShadowBehindNode` 必须 true（「显示在透明区域后面」，否则马赛克）。
+- 写后 audit 加 `--glow-json figma-glow.json` 复核每个非 CN 变体主标题的 DROP_SHADOW 参数。
 

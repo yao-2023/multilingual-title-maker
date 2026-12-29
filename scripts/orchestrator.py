@@ -159,11 +159,21 @@ def cmd_handoff(args):
     set_id = build.get("setId")
     if not set_id:
         raise SystemExit("build report has no setId")
-    audit_out = workdir / "out-local" / "audit.json"
-    run_script(workdir, state, "figma_audit", "figma_audit.py",
-               ["--spec", spec, "--manifest", manifest, "--component-set-id", set_id,
-                "--file-key", args.file_key, "--helper", args.helper,
-                "--baseline", baseline, "--out", audit_out],
+
+    audit_args = ["--spec", spec, "--manifest", manifest, "--component-set-id", set_id,
+                  "--file-key", args.file_key, "--helper", args.helper,
+                  "--baseline", baseline, "--out", workdir / "out-local" / "audit.json"]
+    if args.glow_radius:
+        glow_out = workdir / "figma-glow.json"
+        run_script(workdir, state, "figma_apply_glow", "figma_apply_glow.py",
+                   ["--component-set-id", set_id, "--file-key", args.file_key, "--helper", args.helper,
+                    "--radius", args.glow_radius, "--color", args.glow_color,
+                    "--opacity", args.glow_opacity, "--spread", args.glow_spread,
+                    "--out", glow_out],
+                   ["figma-glow.json"], args.resume)
+        audit_args += ["--glow-json", glow_out]
+
+    run_script(workdir, state, "figma_audit", "figma_audit.py", audit_args,
                ["out-local/audit.json"], args.resume)
     print("handoff done; componentSetId =", set_id)
 
@@ -204,6 +214,11 @@ def main():
     p_handoff.add_argument("--page-id")
     p_handoff.add_argument("--helper", required=True)
     p_handoff.add_argument("--confirm", action="store_true")
+    p_handoff.add_argument("--glow-radius", type=float, default=None,
+                           help="If set, apply Figma drop-shadow glow (figma_apply_glow.py) before audit")
+    p_handoff.add_argument("--glow-color", default="FEFDD9")
+    p_handoff.add_argument("--glow-opacity", type=float, default=79.0)
+    p_handoff.add_argument("--glow-spread", type=float, default=0.0)
     p_handoff.add_argument("--resume", action="store_true")
     p_handoff.set_defaults(func=cmd_handoff)
 

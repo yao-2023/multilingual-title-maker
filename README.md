@@ -8,6 +8,7 @@
 - **主标题**：简中保留 PSD 原稿；其余 11 种语言照简中参考重新生成，纹理/描边/颜色/立体感一致，不额外加描边。
 - **装饰独立成层**：线谱、音符星点、顶部声波等各自独立、按自身范围裁好；补齐了之前缺的 2px 外描边与 4 条横线，不再有「切线」。
 - **文字可编辑**：副标题、活动时间、日期是 Figma 可编辑文字（Noto Sans），不强制两行——放不下才换行，最多三行。
+- **外发光可调**：非简中主标题用 Figma 投影（Drop shadow）效果还原简中的外发光，半径/颜色/透明度都能在 Figma 面板里调。
 - **交付更稳**：只改指定页面、旧稿不动，写完自动回读核对；拆层 → 出图 → 检查切边 → 合成预览 → 上传 → 建组件 → 复核可一条流程跑完，支持批量与断点续跑。
 
 ## 仓库与克隆
@@ -115,11 +116,17 @@ python3 scripts/figma_build_component_set.py --spec task/deliverable-spec.json \
   --parent-id <section-id> --page-id <page-id> --helper task/figma_mcp.py \
   --baseline-out task/out-local/baseline.json --out task/out-local/build.json
 
-# 9. 写后跨页 audit（只读）
+# 9. 外发光还原：给非 CN 变体主标题加 Figma 投影（参数来自 PSD OuterGlow）
+python3 scripts/figma_apply_glow.py --component-set-id <setId> \
+  --file-key <fileKey> --helper task/figma_mcp.py \
+  --radius 2.5 --color FEFDD9 --opacity 79 --spread 0 --out task/figma-glow.json
+
+# 10. 写后跨页 audit + 外发光复核（只读）
 python3 scripts/figma_audit.py --spec task/deliverable-spec.json \
   --manifest task/out-local/manifest.json --component-set-id <setId> \
   --file-key <fileKey> --helper task/figma_mcp.py \
-  --baseline task/out-local/baseline.json --out task/out-local/audit.json
+  --baseline task/out-local/baseline.json --glow-json task/figma-glow.json \
+  --out task/out-local/audit.json
 ```
 
 ### P1：提速与批量
