@@ -10,6 +10,27 @@
 - **文字可编辑**：副标题、活动时间、日期是 Figma 可编辑文字（Noto Sans），不强制两行——放不下才换行，最多三行。
 - **交付更稳**：只改指定页面、旧稿不动，写完自动回读核对；拆层 → 出图 → 检查切边 → 合成预览 → 上传 → 建组件 → 复核可一条流程跑完，支持批量与断点续跑。
 
+## 仓库与克隆
+
+- GitHub：https://github.com/yao-2023/multilingual-title-maker
+- 默认分支：`main`（本机目录：`~/.agents/skills/multilingual-title-maker`）
+
+```bash
+# 新机器 clone 到本机 skills 目录（Cindy/Codex 通过 codex-home/skills/xdt-agents 链接到这里）
+git clone https://github.com/yao-2023/multilingual-title-maker.git ~/.agents/skills/multilingual-title-maker
+
+# 让 Claude Code 也能识别（可选）
+ln -sfn ~/.agents/skills/multilingual-title-maker ~/.claude/skills/multilingual-title-maker
+
+# 已在本机：拉到最新
+cd ~/.agents/skills/multilingual-title-maker && git pull origin main
+
+# 改完提交并推送
+git add -A && git commit -m "…" && git push origin main
+```
+
+---
+
 ## 唤醒词
 
 **制作多语言标题字**
