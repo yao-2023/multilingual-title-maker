@@ -1,0 +1,4 @@
+interface:
+  display_name: "制作多语言标题字"
+  short_description: "简中标题字 PSD + 翻译 → 12 语言 Figma 标题组件母版"
+  default_prompt: "当我说“制作多语言标题字”时，使用 $multilingual-title-maker 以我给的简中标题字 PSD 和翻译为准，用 PhotoCraft 拆层、Mivo（默认 banana3）生成其他语言主标题，按规范交付 12 语言同尺寸 Figma 组件母版；只写我明确授权的页面。"

@@ -1,0 +1,44 @@
+# Changelog
+
+本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
+
+## [0.1.0] - 2026-12-29
+
+首次把《心动小镇》年终数据 KV 多语言标题字任务沉淀为独立 Skill（规范 + 参考文档 + 脚本 + 测试）。
+
+### 新增
+
+- **Skill 规范**：`SKILL.md`（触发词「制作多语言标题字」、开工前输入清单、硬边界、坐标/分层规范、流程与校验门）、`README.md`、`agents/openai.yaml`。
+- **参考文档**：
+  - `references/pitfalls.md` — 踩坑日志（14 条，含评审纠偏）
+  - `references/script-inventory.md` — 脚本清单（P0 / P1 / P2 + 用法示例）
+  - `references/deliverable-spec.md` — 交付合同 `deliverable-spec.json`
+  - `references/mivo-prompt-template.md` — Mivo 主标题提示词模板
+- **15 个脚本**（`scripts/`）：
+  - P0：`inspect_psd.py`、`extract_title_layers.py`、`validate_deco_layers.py`、`check_generated_title.py`、`mivo_prompt_builder.py`、`compose_frames.py`、`validate_outputs.py`、`figma_build_component_set.py`、`figma_audit.py`
+  - P1：`upload_assets.py`、`screenshot.py`、`mivo_batch.py`、`orchestrator.py`
+  - P2：`check_fonts.py`、`psd_meta_cache.py`
+  - 共用：`_figma_common.py`（MCP helper 加载 / 调 use_figma / 页面快照）
+- **测试**：`tests/test_scripts.py`（16 项，含 CLI 冒烟与合成图单测）
+
+### 变更（按任务轮次）
+
+- **2026-12-24 最小验证（EN + TH）**：定下「简中从 PSD 拆层、其他语言用 Mivo（`banana3`）生成主标题、副标题保持 Figma 可编辑 TEXT（Noto Sans）」的方案。
+- **2026-12-24 描边/纹理校准**：主标题描边粗细对齐简中、移除多出来的棕色描边；提示词加入硬约束「纹理严格照抄参考图」。
+- **2026-12-25 全语言上稿（11 语言）**：其他 11 种语言主标题和装饰全部换进 Figma；主标题与装饰独立成层，副标题/活动时间/日期为可编辑文字。
+- **2026-12-25 装饰层重做**：装饰（线谱、音符星点）改为从完整 PSD 画布按锚点 (1191,895) 重新导出，补齐音符/星点的 2px 外描边与线谱的 4 条横线；EN 音符星点与线谱矩形对齐（修掉 2.87 / 0.99 的偏移）。
+- **2026-12-25 组件母版**：12 个语言画板合并为一个 `COMPONENT_SET`「年终数据 KV · 标题」，变体属性 `语言`（CN/TC/EN/KR/ES/PT/JP/FR/DE/TH/RU/ID），12 个变体统一尺寸 592×348。
+- **2026-12-29 规范与脚本**：按评审结果整理规范；实现全部 15 个脚本（生成提示词 → 并行出图 → 切边/对照校验 → 合成预览 → 上传 Figma → 建组件母版 → 写后 audit；含缓存、断点续跑、批量上传/截图、字体检查、PSD 元数据缓存）。
+
+### 修复
+
+- **装饰“切线”误判**：先按 1531×412 画布 padding 补透明边仍被切；真正根因是 PSD 导出的装饰图缺 2px 外描边与 4 条横线（按 tight bbox 导出时被裁掉 / 零高度矢量描边丢失）。改为从完整画布按锚点重绘。
+- **繁中主标题切边**：重新生成（v4b）并在合成时保留安全边距。
+- **EN 音符层偏移**：对齐到线谱层坐标。
+- **组件母版合并不上**：`combineAsVariants` 不接受 FRAME → 先 `createComponentFromNode` 转 COMPONENT，合并后再命名 `语言=XX` 生成变体属性。
+- **脚本健壮性**：修掉 `check_generated_title.py` 帮助文本的 `%` 格式化报错、`mivo_batch.py` pending 时的退出码等小问题。
+
+### 文档
+
+- 新增 `CHANGELOG.md`（本文件）；`README.md` 补充脚本用法说明与文档索引。
+
