@@ -2,6 +2,14 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.3] - 2026-12-30
+
+### 新增
+
+- `examples/annual-review-2026/RETROSPECTIVE.md`：本案例踩坑经过、评审结论与已落实优化记录。
+- `.gitignore` 增加 `cache/`：案例大文件（PSD 中间产物、Mivo 原图等）放本地缓存，不进 git。
+
+
 ## [0.1.2] - 2026-12-30
 
 ### 新增

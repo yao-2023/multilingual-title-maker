@@ -166,7 +166,7 @@ python3 -m unittest tests.test_scripts -v   # 18 项
 
 ## 测试案例
 
-- [`examples/annual-review-2026`](examples/annual-review-2026/) — 年终数据 KV：12 语言组件母版（CN PSD + 11 语言 Mivo 生成 + 装饰重绘 + 外发光还原）
+- [`examples/annual-review-2026`](examples/annual-review-2026/) — 年终数据 KV：12 语言组件母版（CN PSD + 11 语言 Mivo 生成 + 装饰重绘 + 外发光还原）；含 [踩坑与优化记录](examples/annual-review-2026/RETROSPECTIVE.md)
 
 ## 文档
 

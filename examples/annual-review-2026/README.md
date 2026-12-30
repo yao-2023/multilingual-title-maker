@@ -35,3 +35,4 @@
 
 > 体积大的中间产物（源 PSD、Mivo 原始大图、PhotoCraft 渲染）不入库；只保留配置、报告、预览与最终小图。
 
+> 踩坑经过、评审结论与优化记录见 [RETROSPECTIVE.md](RETROSPECTIVE.md)。
