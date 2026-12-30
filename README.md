@@ -15,21 +15,55 @@
 ## 仓库与克隆
 
 - GitHub：https://github.com/yao-2023/multilingual-title-maker
-- 默认分支：`main`（本机目录：`~/.agents/skills/multilingual-title-maker`）
+- 默认分支：`main`
+- 本机工作目录：`~/Agent Workspace/codex/projects/multilingual-title-maker`（Cindy 项目「多语言标题字」）
+- 软链：`~/.agents/skills/multilingual-title-maker` → 该目录；`~/.claude/skills/multilingual-title-maker` 指向它；Cindy/Codex 通过 `codex-home/skills/xdt-agents` 读取 `~/.agents/skills`。
 
 ```bash
-# 新机器 clone 到本机 skills 目录（Cindy/Codex 通过 codex-home/skills/xdt-agents 链接到这里）
+# 新机器 clone 到本机 skills 目录
 git clone https://github.com/yao-2023/multilingual-title-maker.git ~/.agents/skills/multilingual-title-maker
 
-# 让 Claude Code 也能识别（可选）
+# 本机若仓库放在 ~/Agent Workspace/...，再建技能软链
+ln -sfn ~/Agent Workspace/codex/projects/multilingual-title-maker ~/.agents/skills/multilingual-title-maker
 ln -sfn ~/.agents/skills/multilingual-title-maker ~/.claude/skills/multilingual-title-maker
 
 # 已在本机：拉到最新
-cd ~/.agents/skills/multilingual-title-maker && git pull origin main
+cd ~/Agent Workspace/codex/projects/multilingual-title-maker && git pull origin main
 
 # 改完提交并推送
 git add -A && git commit -m "…" && git push origin main
 ```
+
+## 目录结构（2026-12-30 迁移后）
+
+```
+multilingual-title-maker/
+├─ SKILL.md / README.md / CHANGELOG.md
+├─ agents/                    # 触发词与展示信息
+├─ references/                # pitfalls / script-inventory / deliverable-spec / mivo 模板 / next-round-checklist
+├─ scripts/                   # 全部脚本（P0/P1/P2 + check_report）
+├─ tests/                     # 单元测试与本地回归
+├─ examples/
+│  └─ annual-review-2026/     # 年终数据 KV 测试案例：inputs / outputs / screenshots / README / RETROSPECTIVE
+└─ cache/                     # 本地缓存（.gitignore，不进 git）
+   └─ annual-review-2026/     # 823MB 原始/中间产物：work-psd、mivo 原图、截图、PSD 解析 JSON、飞书翻译源
+```
+
+- 迁移时把对话 `task/` 的成品挑进 `examples/annual-review-2026/`；大文件整体挪到 `cache/annual-review-2026/` 并 gitignore（`cache/`），不进仓库。
+- 记录类进 git：`references/pitfalls.md`（16 条）+ `examples/annual-review-2026/RETROSPECTIVE.md`（本案例踩坑经过、评审结论与优化记录）。
+
+## 踩坑记录（快速索引）
+
+完整条目见 [`references/pitfalls.md`](references/pitfalls.md)，本案例经过见 [`examples/annual-review-2026/RETROSPECTIVE.md`](examples/annual-review-2026/RETROSPECTIVE.md)。常查的几条：
+
+- 装饰看起来被平切：PSD 导出缺 2px 外描边 / 4 条横线 → 从完整画布按锚点重绘（#1）
+- 装饰层不能整块全画布透明矩形 / 共用矩形 → 各自 alpha bbox 紧裁、共享 transform（#2）
+- 图片比例 vs FILL 裁切（#3）；同语言装饰坐标不一致（#4）
+- 主标题切线被烘焙进源图（#5）；`find_title_cuts.py` 不能当切边检测（#6）
+- Mivo 提示词硬约束（纹理照抄参考图）（#7）
+- 组件母版后补 / `combineAsVariants` 不接受 FRAME（#8）；CN 变体旧命名（#9）
+- 截图 202 退避（#11）；不写死节点 ID（#12）
+- Figma 外发光用 Drop shadow：spread 必须 0、勾选「显示在透明区域后面」（#15）；参数别写死成某个案例的数值（#16）
 
 ---
 

@@ -2,6 +2,21 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.5] - 2026-12-30
+
+### 文档
+
+- README 补充迁移后的目录结构与踩坑索引：
+  - 「仓库与克隆」更新本机工作目录（`~/Agent Workspace/codex/projects/multilingual-title-maker`，Cindy 项目「多语言标题字」）与 `~/.agents/skills` / `~/.claude/skills` 软链说明。
+  - 新增「目录结构（2026-12-30 迁移后）」：`examples/`（成品/配置/截图）、`cache/`（本地缓存，gitignored）、`references/`、`scripts/`、`tests/`。
+  - 新增「踩坑记录（快速索引）」：指向 `references/pitfalls.md`（16 条）与 `examples/annual-review-2026/RETROSPECTIVE.md`。
+
+### 变更（迁移摘要）
+
+- 仓库从 `~/.agents/skills/multilingual-title-maker` 迁到 `~/Agent Workspace/codex/projects/multilingual-title-maker`，原路径改为软链；Cindy 项目「多语言标题字」注册到同一目录。
+- 对话 `task/`（823MB）挪到 `cache/annual-review-2026/` 并 gitignore；`examples/annual-review-2026/` 收录成品、配置、截图与 RETROSPECTIVE.md。
+
+
 ## [0.1.4] - 2026-12-30
 
 ### 新增
