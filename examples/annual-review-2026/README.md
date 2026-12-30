@@ -17,10 +17,35 @@
 - 副标题 / 活动时间 / 日期：Figma 可编辑 TEXT（Noto Sans）。
 - 外发光：非 CN 变体主标题在 Figma 用 Drop shadow 还原（radius 2.5、spread 0、`#FEFDD9` 79%、`showShadowBehindNode: true`）。
 
+## 本地回归自检（不写 Figma）
+
+已入库的 3 语言子集（`inputs/spec-small.json` + `inputs/compose.json`，对应 `outputs/validate.json`）可在本地复跑：
+
+```bash
+# 1) 用已入库的装饰图 + 主标题图复跑合成与合同校验（把 compose.json 里的 task/... 路径换成 outputs/ 下的文件）
+python3 scripts/compose_frames.py --spec examples/annual-review-2026/inputs/spec-small.json \
+  --compose <改写路径后的 compose.json> --out /tmp/reg/out --no-preview
+python3 scripts/validate_outputs.py --spec examples/annual-review-2026/inputs/spec-small.json \
+  --manifest /tmp/reg/out/manifest.json --out /tmp/reg/out/validate.json
+
+# 2) 只生成 JS / glow 记录，不写 Figma
+python3 scripts/figma_build_component_set.py --spec examples/annual-review-2026/inputs/spec-small.json \
+  --manifest /tmp/reg/out/manifest.json --out /tmp/reg/build.json --dry-run
+python3 scripts/figma_apply_glow.py --component-set-id 4025:15 \
+  --radius 2.5 --color FEFDD9 --opacity 79 --out /tmp/reg/glow.json --dry-run
+
+# 3) 汇总成设计师能看懂的一页报告
+python3 scripts/check_report.py --workdir examples/annual-review-2026 --out /tmp/reg/check-report.md
+```
+
+- `validate_deco_layers.py`（线谱/音符星点对照）需要简中 golden（`cn-figma-title.png`，本地在 `cache/annual-review-2026/out/`，不入库）；`figma_audit.py` 需要 Figma helper（只读）；`check_generated_title.py` 针对 Mivo 原始大图，入库的 `outputs/titles/*.png` 是已贴合主标题区的成稿，不能直接当原始生成图检查。
+- 示例报告见 [`outputs/check-report.md`](outputs/check-report.md)。
+
 ## 目录
 
-- `inputs/` — deliverable-spec.json / translations.json / extract-plan.json / compose.json
-- `outputs/` — manifest.json、validate.json、contact-sheet.png、preview-*.png、prompts.json、figma-glow-setup.json、audit-glow.json、layers.json、deco-lines/notes-full.png、titles/、validation/
+- `inputs/` — deliverable-spec.json / spec-small.json / translations.json / extract-plan.json / compose.json
+- `outputs/` — manifest.json、validate.json、check-report.md、contact-sheet.png、preview-*.png、prompts.json、figma-glow-setup.json、audit-glow.json、layers.json、deco-lines/notes-full.png、titles/、validation/
+  - `audit-glow.json` 是当时用 3 语言子集 spec 对 12 语言正式母版跑的复核记录（`ok:false` 是子集清单与正式稿不一致，不是链路故障；正式复核以 12 语言 spec 为准）。
 - `screenshots/` — grid.jpg（12 语言总览）、en-glow.png / tc-glow.png / cn-ref.png、deco-notes-compare.jpg / deco-note-zoom-compare.jpg
 
 ## 复现流程（摘要）

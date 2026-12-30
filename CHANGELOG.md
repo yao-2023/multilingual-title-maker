@@ -2,6 +2,22 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.4] - 2026-12-30
+
+### 新增
+
+- `scripts/check_report.py`：设计师能看懂的一页中文检查报告。读取 validate_outputs / check_generated_title / validate_deco_layers / figma_audit / figma_apply_glow 的报告（`--workdir` 自动发现或显式传路径），输出「12 个语言都在」「主标题边缘没有白边」「外发光和简中一致，半径可调」「副标题底能包住两行字」这类直白结论；默认写 `<task>/check-report.md`，拒绝写入 skill 目录；有未通过项退出码 1（`--allow-fail` 强制 0）。
+- `orchestrator.py local` 末尾自动生成 `check-report.md`（非阻塞）。
+- `examples/annual-review-2026/inputs/spec-small.json`：补齐 3 语言回归子集合同（对应已入库的 validate.json）；新增 `outputs/check-report.md` 示例报告与 README「本地回归自检」说明。
+- `references/next-round-checklist.md`：下一轮实战（新 PSD + 新语言翻译 + 授权 Figma 链接）开工前材料清单，明确不复用旧项目素材/节点/外发光数值。
+- 测试 18 → 28 项：检查报告（通过/失败/拒写 skill 目录/示例回归）、外发光通用参数与边界、figma_audit 本地假 helper 端到端、示例案例本地合成+校验+dry-run 回归。
+
+### 变更
+
+- 外发光通用性补强：`figma_apply_glow.py` 支持任意 3/6 位 hex、0–100 不透明度、自定义跳过语言；拒绝非 0 spread、负半径、非法颜色/透明度。`figma_audit.py --glow-json` 支持 `opacity` 写 0.79 或 79、`color` 写数组或 hex、多个投影时取可见 DROP_SHADOW、校验 offset 偏移；容差写入 `references/deliverable-spec.md`。
+- `SKILL.md` 规范五改为通用换算（按当前任务 PSD OuterGlow 取值），新增 pitfall 16「外发光参数写死成年终数据那一套」。
+
+
 ## [0.1.3] - 2026-12-30
 
 ### 新增

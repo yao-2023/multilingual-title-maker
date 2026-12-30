@@ -36,11 +36,12 @@ return { ok: true, setId: set.id, results: results };
 
 
 def parse_hex(value):
-    s = str(value).strip().lstrip("#")
+    """Accept #FEFDD9 / FEFDD9 / #FD9 / FD9 (with optional whitespace)."""
+    s = str(value).strip().lstrip("#").strip()
     if len(s) == 3:
         s = "".join(ch * 2 for ch in s)
-    if len(s) != 6:
-        raise SystemExit(f"invalid color: {value!r}")
+    if len(s) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in s):
+        raise SystemExit(f"invalid color: {value!r} (expected 6-digit hex like FEFDD9)")
     return [int(s[i:i + 2], 16) for i in (0, 2, 4)]
 
 
@@ -63,6 +64,15 @@ def main():
     args = parser.parse_args()
 
     rgb = parse_hex(args.color)
+    if args.radius < 0:
+        raise SystemExit(f"invalid radius: {args.radius} (must be >= 0)")
+    if not (0 <= args.opacity <= 100):
+        raise SystemExit(f"invalid opacity: {args.opacity} (percent 0-100)")
+    if abs(args.spread) > 0.001:
+        raise SystemExit(
+            "spread must stay 0: PSD choke is NOT a Figma spread — a non-zero spread fills the "
+            "whole bounding box as a bright band. Use radius/color/opacity instead."
+        )
     skip = [s.strip().upper() for s in args.skip_languages.split(",") if s.strip()]
     effect = {
         "type": "DROP_SHADOW",
@@ -85,6 +95,7 @@ def main():
             "radius": args.radius,
             "spread": args.spread,
             "color": rgb,
+            "colorHex": "#%02X%02X%02X" % tuple(rgb),
             "opacity": round(args.opacity / 100.0, 4),
             "showShadowBehindNode": True,
         },

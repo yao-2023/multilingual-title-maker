@@ -471,6 +471,8 @@ class OrchestratorTests(unittest.TestCase):
             state = json.loads((work / "pipeline-state.json").read_text(encoding="utf-8"))
             self.assertEqual(state["steps"]["compose"]["status"], "done")
             self.assertEqual(state["steps"]["validate_outputs"]["status"], "done")
+            self.assertTrue((work / "check-report.md").is_file())
+            self.assertIn("全部通过", (work / "check-report.md").read_text(encoding="utf-8"))
 
             res = run_script("orchestrator.py", "handoff", "--workdir", work,
                              "--file-key", "K", "--parent-id", "1:1", "--helper", "x.py")
@@ -585,6 +587,314 @@ class GlowTests(unittest.TestCase):
         self.assertTrue(any("spread" in p for p in probs))
         self.assertTrue(any("showShadowBehindNode" in p for p in probs))
 
+
+
+class GlowGeneralityTests(unittest.TestCase):
+    """Glow params for arbitrary PSDs (not just the annual-review #FEFDD9 / 79% / radius 2.5 set)."""
+
+    def test_apply_glow_other_params_and_shorthand_hex(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            res = run_script("figma_apply_glow.py", "--component-set-id", "9:9",
+                             "--radius", "5.5", "--color", "#36F", "--opacity", "55",
+                             "--offset-x", "1.5", "--offset-y", "-2",
+                             "--skip-languages", "CN,JP",
+                             "--out", root / "glow.json", "--dry-run")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            data = json.loads((root / "glow.json").read_text(encoding="utf-8"))
+            eff = data["effect"]
+            self.assertEqual(eff["color"], [0x33, 0x66, 0xFF])
+            self.assertEqual(eff["colorHex"], "#3366FF")
+            self.assertAlmostEqual(eff["opacity"], 0.55, places=4)
+            self.assertEqual(eff["radius"], 5.5)
+            self.assertEqual(eff["spread"], 0)
+            self.assertEqual(eff["offset"], {"x": 1.5, "y": -2.0})
+            self.assertTrue(eff["showShadowBehindNode"])
+            self.assertEqual(data["skipLanguages"], ["CN", "JP"])
+
+    def test_apply_glow_rejects_invalid_params(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = ["figma_apply_glow.py", "--component-set-id", "9:9", "--out", root / "g.json", "--dry-run"]
+            cases = [
+                (["--radius", "2.5", "--spread", "0.06"], "spread"),
+                (["--radius", "-1"], "radius"),
+                (["--radius", "2.5", "--opacity", "150"], "opacity"),
+                (["--radius", "2.5", "--color", "ZZZZZZ"], "color"),
+            ]
+            for extra, word in cases:
+                res = run_script(*(base + extra))
+                self.assertNotEqual(res.returncode, 0, extra)
+                self.assertIn(word, (res.stderr + res.stdout).lower(), extra)
+
+    def test_glow_problems_general_params(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import figma_audit
+        # blue glow, 55%, radius 5.5, offset 1.5/-2, hex expected color, percent-style opacity
+        eff = [{"type": "DROP_SHADOW", "visible": True, "radius": 5.5, "spread": 0,
+                "offset": {"x": 1.5, "y": -2},
+                "color": {"r": 0x33 / 255, "g": 0x66 / 255, "b": 0xFF / 255, "a": 0.55},
+                "showShadowBehindNode": True}]
+        exp = {"radius": 5.5, "offset": {"x": 1.5, "y": -2}, "color": "#3366FF", "opacity": 55}
+        self.assertEqual(figma_audit._glow_problems(eff, exp), [])
+
+        # radius within tolerance passes, outside fails
+        self.assertEqual(figma_audit._glow_problems(eff, dict(exp, radius=5.7), tol=0.3), [])
+        self.assertTrue(any("radius" in p for p in figma_audit._glow_problems(eff, dict(exp, radius=6.0))))
+
+        # color / opacity / offset mismatches are caught
+        self.assertTrue(any("color" in p for p in figma_audit._glow_problems(eff, dict(exp, color="#FF0000"))))
+        self.assertTrue(any("opacity" in p for p in figma_audit._glow_problems(eff, dict(exp, opacity=0.79))))
+        self.assertTrue(any("offset" in p for p in figma_audit._glow_problems(eff, dict(exp, offset={"x": 0, "y": 0}))))
+
+    def test_glow_problems_edge_cases(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import figma_audit
+        exp = {"radius": 3.0, "color": [10, 20, 30], "opacity": 0.4}
+        self.assertEqual(figma_audit._glow_problems(None, exp), ["missing DROP_SHADOW effect"])
+        self.assertEqual(figma_audit._glow_problems([], exp), ["missing DROP_SHADOW effect"])
+        # only non-drop-shadow effects -> missing
+        self.assertEqual(figma_audit._glow_problems([{"type": "LAYER_BLUR", "radius": 3}], exp),
+                         ["missing DROP_SHADOW effect"])
+        # hidden drop shadow is reported and not silently accepted
+        hidden = [{"type": "DROP_SHADOW", "visible": False, "radius": 3, "spread": 0,
+                   "color": {"r": 10 / 255, "g": 20 / 255, "b": 30 / 255, "a": 0.4},
+                   "showShadowBehindNode": True}]
+        probs = figma_audit._glow_problems(hidden, exp)
+        self.assertTrue(any("not visible" in p for p in probs))
+        # multiple shadows: picks the visible drop shadow
+        multi = hidden + [{"type": "DROP_SHADOW", "visible": True, "radius": 3, "spread": 0,
+                           "color": {"r": 10 / 255, "g": 20 / 255, "b": 30 / 255, "a": 0.4},
+                           "showShadowBehindNode": True}]
+        self.assertEqual(figma_audit._glow_problems(multi, exp), [])
+
+
+class CheckReportTests(unittest.TestCase):
+    def _fixture(self, root):
+        (root / "spec.json").write_text(json.dumps({
+            "task": "测试任务",
+            "languages": ["CN", "EN"],
+            "frame": {"width": 592, "height": 348},
+        }, ensure_ascii=False), encoding="utf-8")
+        (root / "manifest.json").write_text(json.dumps({"languages": {
+            "EN": {"layers": [
+                {"name": "副标题 / 底", "type": "image", "x": 0, "y": 40, "width": 300, "height": 100},
+                {"name": "副标题 / 文字", "type": "text", "x": 10, "y": 50, "width": 280, "height": 80,
+                 "lines": ["line one", "line two"], "lineCount": 2},
+            ]}
+        }}, ensure_ascii=False), encoding="utf-8")
+        (root / "validate.json").write_text(json.dumps({
+            "ok": True,
+            "checks": [
+                {"name": "languages", "ok": True, "detail": "missing=[]"},
+                {"name": "frame_size", "ok": True, "detail": "ok"},
+                {"name": "lang:EN", "ok": True, "detail": "ok"},
+            ],
+        }), encoding="utf-8")
+        (root / "validation").mkdir(exist_ok=True)
+        (root / "validation" / "check-en-v2.json").write_text(json.dumps({
+            "ok": True, "image": "en-v2.png",
+            "metrics": {"min_margin_pct": 4.2, "reference": {"color_diff": 30.5}},
+            "checks": [
+                {"name": "non_empty", "ok": True, "detail": ""},
+                {"name": "edge_alpha", "ok": True, "detail": ""},
+                {"name": "truncation", "ok": True, "detail": ""},
+                {"name": "corner_alpha", "ok": True, "detail": ""},
+                {"name": "safe_margin", "ok": True, "detail": ""},
+                {"name": "color_diff", "ok": True, "detail": ""},
+            ],
+        }), encoding="utf-8")
+        (root / "validation" / "deco-lines.json").write_text(json.dumps({
+            "ok": True, "candidate": "deco-lines-full.png",
+            "checks": [
+                {"name": "ring_golden", "ok": True, "detail": ""},
+                {"name": "wide_rows", "ok": True, "detail": ""},
+                {"name": "golden_support", "ok": True, "detail": ""},
+                {"name": "edge_alpha", "ok": True, "detail": ""},
+            ],
+        }), encoding="utf-8")
+        (root / "glow.json").write_text(json.dumps({
+            "skipLanguages": ["CN"], "mainLayerName": "主标题",
+            "effect": {"type": "DROP_SHADOW", "radius": 2.5, "spread": 0,
+                       "color": [254, 253, 217], "opacity": 0.79, "showShadowBehindNode": True},
+        }), encoding="utf-8")
+        (root / "audit.json").write_text(json.dumps({
+            "ok": True,
+            "variantGroupProperties": {"语言": {"values": ["CN", "EN"]}},
+            "checks": [
+                {"name": "variantProperty", "ok": True, "detail": ""},
+                {"name": "variantCount", "ok": True, "detail": ""},
+                {"name": "variant:EN", "ok": True, "detail": "ok"},
+                {"name": "glow:EN", "ok": True, "detail": "ok"},
+                {"name": "crossPageAudit", "ok": True, "detail": "unchanged pages=3"},
+            ],
+        }), encoding="utf-8")
+
+    def test_report_plain_chinese_all_ok(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            res = run_script("check_report.py", "--workdir", root, "--out", root / "report.md")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            md = (root / "report.md").read_text(encoding="utf-8")
+            for phrase in ["2 个语言都在", "主标题边缘没有白边/切边", "外发光和简中一致，半径可调",
+                           "副标题底能包住两行字", "其它页面没有被改动", "全部通过"]:
+                self.assertIn(phrase, md)
+            # no raw JSON dump
+            self.assertNotIn('"checks"', md)
+
+    def test_report_flags_plain_language_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            (root / "audit.json").write_text(json.dumps({
+                "ok": False,
+                "variantGroupProperties": {"语言": {"values": ["CN"]}},
+                "checks": [
+                    {"name": "variantProperty", "ok": False, "detail": "missing EN"},
+                    {"name": "glow:EN", "ok": False,
+                     "detail": "spread=0.06 must be 0; showShadowBehindNode must be true"},
+                ],
+            }), encoding="utf-8")
+            (root / "validate.json").write_text(json.dumps({
+                "ok": False,
+                "checks": [
+                    {"name": "languages", "ok": False, "detail": "missing=['EN']"},
+                    {"name": "lang:EN", "ok": False, "detail": "副标题 / 底 does not contain 副标题 / 文字: x"},
+                ],
+            }), encoding="utf-8")
+            res = run_script("check_report.py", "--workdir", root, "--out", root / "report.md")
+            self.assertNotEqual(res.returncode, 0)
+            md = (root / "report.md").read_text(encoding="utf-8")
+            self.assertIn("有语言缺失", md)
+            self.assertIn("副标题底没有包住文字", md)
+            self.assertIn("扩展不是 0", md)
+            self.assertIn("显示在透明区域后面", md)
+            self.assertIn("需要处理", md)
+
+    def test_refuses_to_write_into_skill_dir(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            res = run_script("check_report.py", "--workdir", root, "--out", SKILL_DIR / "should-not-exist.md")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("skill", (res.stderr + res.stdout).lower())
+            self.assertFalse((SKILL_DIR / "should-not-exist.md").exists())
+
+    def test_example_annual_review_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            example = SKILL_DIR / "examples" / "annual-review-2026"
+            res = run_script("check_report.py", "--workdir", example, "--out", root / "report.md")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            md = (root / "report.md").read_text(encoding="utf-8")
+            self.assertIn("主标题边缘没有白边/切边", md)
+            self.assertIn("外发光和简中一致，半径可调", md)
+            self.assertIn("装饰横线齐全", md)
+
+
+class FigmaAuditLocalTests(unittest.TestCase):
+    """Run figma_audit.py end-to-end with a fake Figma helper (no Figma access)."""
+
+    def test_audit_ok_with_glow_and_baseline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            spec = {"languages": ["EN"], "frame": {"width": 200, "height": 100}}
+            (root / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+            manifest = {"languages": {"EN": {"layers": [
+                {"name": "主标题", "type": "image", "x": 0, "y": 10, "width": 100, "height": 50},
+                {"name": "副标题 / 文字", "type": "text", "text": "Hi", "lines": ["Hi"],
+                 "x": 5, "y": 65, "width": 40, "height": 14},
+            ]}}}
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            glow = {"skipLanguages": ["CN"], "mainLayerName": "主标题",
+                    "effect": {"type": "DROP_SHADOW", "offset": {"x": 0, "y": 0}, "radius": 4.0,
+                               "spread": 0, "color": [51, 102, 255], "opacity": 0.6,
+                               "showShadowBehindNode": True}}
+            (root / "glow.json").write_text(json.dumps(glow), encoding="utf-8")
+            baseline = [{"id": "p1", "name": "other", "children": [{"id": "n1", "name": "x", "type": "FRAME"}]},
+                        {"id": "p2", "name": "target", "children": []}]
+            (root / "baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
+            payload = {
+                "ok": True, "setId": "s1", "setName": "测试组件", "pageId": "p2",
+                "variantGroupProperties": {"语言": {"values": ["EN"]}},
+                "variants": [{
+                    "id": "v1", "name": "语言=EN", "type": "COMPONENT", "width": 200, "height": 100,
+                    "variantProperties": {"语言": "EN"},
+                    "children": [
+                        {"name": "主标题", "type": "RECTANGLE", "x": 0, "y": 10, "width": 100, "height": 50,
+                         "hasImage": True,
+                         "effects": [{"type": "DROP_SHADOW", "visible": True, "radius": 4.0, "spread": 0,
+                                      "offset": {"x": 0, "y": 0},
+                                      "color": {"r": 51 / 255, "g": 102 / 255, "b": 1.0, "a": 0.6},
+                                      "showShadowBehindNode": True}]},
+                        {"name": "副标题 / 文字", "type": "TEXT", "x": 5, "y": 65, "width": 40, "height": 14,
+                         "characters": "Hi", "effects": []},
+                    ],
+                }],
+                "pages": [{"id": "p1", "name": "other",
+                           "children": [{"id": "n1", "name": "x", "type": "FRAME"}]},
+                          {"id": "p2", "name": "target", "children": []}],
+            }
+            helper = root / "fake_figma.py"
+            helper.write_text(
+                "def session_id(): return 'test-session'\n"
+                "def call_tool(name, args):\n"
+                "    return {'result': {'content': [{'type': 'text', 'text': " + repr(json.dumps(payload)) + "}]}}\n",
+                encoding="utf-8",
+            )
+            res = run_script("figma_audit.py", "--spec", root / "spec.json",
+                             "--manifest", root / "manifest.json", "--component-set-id", "s1",
+                             "--file-key", "K", "--helper", helper, "--baseline", root / "baseline.json",
+                             "--glow-json", root / "glow.json", "--out", root / "audit.json")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            report = json.loads((root / "audit.json").read_text(encoding="utf-8"))
+            self.assertTrue(report["ok"])
+            names = {c["name"]: c["ok"] for c in report["checks"]}
+            self.assertTrue(names["glow:EN"])
+            self.assertTrue(names["crossPageAudit"])
+
+
+class ExampleRegressionTests(unittest.TestCase):
+    """Local, Figma-free regression on examples/annual-review-2026 committed fixtures."""
+
+    def test_example_compose_and_validate(self):
+        example = SKILL_DIR / "examples" / "annual-review-2026"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            compose = json.loads((example / "inputs" / "compose.json").read_text(encoding="utf-8"))
+            # rewrite relative task/ paths to committed example outputs
+            for lang in compose["languages"].values():
+                for layer in lang["layers"]:
+                    if layer.get("type") == "image":
+                        src = layer["file"]
+                        name = Path(src).name
+                        if "titles" in src:
+                            cand = example / "outputs" / "titles" / name
+                        elif "deco-lines" in name:
+                            cand = example / "outputs" / "deco-lines-full.png"
+                        elif "deco-notes" in name:
+                            cand = example / "outputs" / "deco-notes-full.png"
+                        else:
+                            cand = example / "outputs" / name
+                        layer["file"] = str(cand)
+            (root / "compose.json").write_text(json.dumps(compose, ensure_ascii=False), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", example / "inputs" / "spec-small.json",
+                             "--compose", root / "compose.json", "--out", root / "out", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            res = run_script("validate_outputs.py", "--spec", example / "inputs" / "spec-small.json",
+                             "--manifest", root / "out" / "manifest.json", "--out", root / "validate.json")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            self.assertTrue(json.loads((root / "validate.json").read_text(encoding="utf-8"))["ok"])
+
+            res = run_script("figma_build_component_set.py", "--spec", example / "inputs" / "spec-small.json",
+                             "--manifest", root / "out" / "manifest.json",
+                             "--out", root / "build.json", "--dry-run")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            res = run_script("figma_apply_glow.py", "--component-set-id", "4025:15",
+                             "--radius", "2.5", "--color", "FEFDD9", "--opacity", "79",
+                             "--out", root / "glow.json", "--dry-run")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
 
 
 if __name__ == "__main__":

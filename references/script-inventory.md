@@ -7,7 +7,7 @@
 - 重跑幂等；写 Figma 的脚本必须有授权门与写前重读；不把任务特定节点 ID 写死在脚本里。
 - 可复用旧 skill（`multilingual-title-reflow`）的脚本：`inspect_psd.py`（本 skill 已按新需求重写）、`check_render_fidelity.py`、`validate_layers.py`。
 - P0 = 不先做就会返工 / 交付不可靠；P1 = 提速降错；P2 = 收益有限。
-- 测试：`python3 -m unittest tests.test_scripts -v`（validate / check / CLI smoke）。
+- 测试：`python3 -m unittest discover -s tests -v`（validate / check / 检查报告 / 外发光 / CLI smoke / 示例本地回归）。
 
 ## P0
 
@@ -29,7 +29,8 @@
 - `upload_assets.py` — 批量上传（单次 ≤60 个，按 hash 去重、记录 targetNodeId 映射、失败重试、限流、crop 支持）。
 - `screenshot.py` — 批量截图（并行限流、202 按 Retry-After / 退避轮询、curl 下载；只用于布局/层级验收，像素核对用 2x 导出/原图）。
 - `mivo_batch.py` — 多语言并行提交 + 缓存（按 prompt / reference / copy hash 缓存；超时不盲目重提；记录 invocation id；pending 只轮询不重提）。
-- `orchestrator.py` — 两段式：local pipeline（生成 → 校验 → preview，checkpoint / resume）+ Figma handoff（授权门、写前重读、幂等、写后 audit）。不要一个脚本自动跨过人工验收和授权门。
+- `orchestrator.py` — 两段式：local pipeline（生成 → 校验 → preview，checkpoint / resume）+ Figma handoff（授权门、写前重读、幂等、写后 audit）。不要一个脚本自动跨过人工验收和授权门。local 末尾会自动跑 `check_report.py` 生成 `check-report.md`。
+- `check_report.py` — 设计师能看懂的一页中文检查报告：读 validate_outputs / check_generated_title / validate_deco_layers / figma_audit / figma_apply_glow 的报告，自动发现（`--workdir`）或显式传路径，输出 `<workdir>/check-report.md`（默认不写 skill 目录），如「12 个语言都在」「主标题边缘没有白边」「外发光和简中一致，半径可调」「副标题底能包住两行字」；有未通过项时退出码 1（`--allow-fail` 可强制 0）。
 
 ## P2（全部✅已实现）
 
@@ -186,6 +187,24 @@ python3 scripts/figma_apply_glow.py --component-set-id <setId> \
 
 - 给所有非 CN 变体的 `主标题` 设 Figma 投影（外发光）：offset 0/0、spread 0、showShadowBehindNode=true（「显示在透明区域后面」）。
 - `--dry-run` 只生成 glow json 不写 Figma；CN 原图自带发光，用 `--skip-languages CN`（默认）跳过。
+
+### check_report.py
+
+```bash
+# 自动发现任务目录里的校验/审计/发光报告 → 一页中文总结
+python3 scripts/check_report.py --workdir task
+
+# 或显式指定
+python3 scripts/check_report.py --spec task/deliverable-spec.json \
+  --validate task/out-local/validate.json --manifest task/out-local/manifest.json \
+  --generated task/validation/check-en-v2.json --deco task/validation/val-lines.json \
+  --glow-json task/figma-glow.json --audit task/out-local/audit.json \
+  --out task/check-report.md --json-out task/check-report.json
+```
+
+- 只做汇总翻译，不重新计算像素；输入缺失就跳过对应小节。
+- 输出默认 `<workdir>/check-report.md`（无 workdir 时 `./check-report.md`）；拒绝写入 skill 目录。
+- 有未通过项时退出码 1（`--allow-fail` 强制 0，便于流水线里先出报告）。
 
 ### figma_audit.py
 

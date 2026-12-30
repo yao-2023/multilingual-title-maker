@@ -124,6 +124,10 @@ def cmd_local(args):
         run_script(workdir, state, "validate_outputs", "validate_outputs.py",
                    ["--spec", args.spec, "--manifest", manifest, "--out", workdir / "out-local" / "validate.json"],
                    ["out-local/validate.json"], resume)
+        # Designer-readable one-page report (plain Chinese). Non-blocking: it only summarizes.
+        run_script(workdir, state, "check_report", "check_report.py",
+                   ["--workdir", workdir, "--out", workdir / "check-report.md"],
+                   ["check-report.md"], resume, required=False)
 
     print("local pipeline state:", ", ".join(f"{k}={v.get('status')}" for k, v in state["steps"].items()))
 

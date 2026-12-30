@@ -40,11 +40,28 @@ return { ok: true, setId: set.id, setName: set.name,
 """
 
 
+def _hex_rgb(value):
+    if isinstance(value, str):
+        s = value.strip().lstrip("#")
+        if len(s) == 3:
+            s = "".join(ch * 2 for ch in s)
+        if len(s) == 6:
+            try:
+                return [int(s[i:i + 2], 16) for i in (0, 2, 4)]
+            except ValueError:
+                return None
+        return None
+    if isinstance(value, (list, tuple)) and len(value) >= 3:
+        return [float(v) for v in value[:3]]
+    return None
+
+
 def _glow_problems(effects, expected, tol=0.3):
     shadows = [e for e in (effects or []) if e.get("type") == "DROP_SHADOW"]
     if not shadows:
         return ["missing DROP_SHADOW effect"]
-    e = shadows[0]
+    # Prefer a visible drop shadow; if all are hidden, report that.
+    e = next((s for s in shadows if s.get("visible", True)), shadows[0])
     problems = []
     if not e.get("visible", True):
         problems.append("drop shadow not visible")
@@ -55,15 +72,25 @@ def _glow_problems(effects, expected, tol=0.3):
     exp_r = expected.get("radius")
     if exp_r is not None and abs(float(e.get("radius", 0)) - float(exp_r)) > tol:
         problems.append("radius %s != %s" % (e.get("radius"), exp_r))
+    exp_offset = expected.get("offset")
+    if isinstance(exp_offset, dict):
+        got_off = e.get("offset") or {}
+        for key in ("x", "y"):
+            if key in exp_offset and abs(float(got_off.get(key, 0)) - float(exp_offset.get(key, 0))) > tol:
+                problems.append("offset.%s %s != %s" % (key, got_off.get(key), exp_offset.get(key)))
     c = e.get("color") or {}
-    exp_color = expected.get("color")
+    exp_color = _hex_rgb(expected.get("color"))
     if exp_color:
         for i, key in enumerate(("r", "g", "b")):
             if abs(float(c.get(key, 0)) * 255 - float(exp_color[i])) > 2:
                 problems.append("color.%s mismatch" % key)
     exp_a = expected.get("opacity")
-    if exp_a is not None and abs(float(c.get("a", 0)) - float(exp_a)) > 0.02:
-        problems.append("opacity %s != %s" % (c.get("a"), exp_a))
+    if exp_a is not None:
+        exp_a = float(exp_a)
+        if exp_a > 1:  # tolerate percent-style glow json (e.g. 79 instead of 0.79)
+            exp_a = exp_a / 100.0
+        if abs(float(c.get("a", 0)) - exp_a) > 0.02:
+            problems.append("opacity %s != %s" % (c.get("a"), exp_a))
     return problems
 
 

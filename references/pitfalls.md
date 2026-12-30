@@ -101,3 +101,9 @@
 - 症状：用 Drop shadow 给主标题补外发光时整条矩形发亮；或边缘出现马赛克。
 - 根因：把 PSD 的 choke（如 6%）直接换算成 Figma spread 会让投影按 bounding box 铺满；未勾选「显示在透明区域后面」（`showShadowBehindNode=false`）会马赛克。
 - 处理：spread 必须 0；勾选「显示在透明区域后面」（`showShadowBehindNode=true`）；用 `figma_apply_glow.py` 批量设置，`figma_audit.py --glow-json` 复核；CN 原图自带发光，不动。
+
+### 16. 外发光参数写死成年终数据那一套
+
+- 症状：换一个 PSD（不同发光颜色/强度/半径）时，直接照搬 `#FEFDD9` / 79% / 2.5，发光和简中对不上。
+- 根因：把单个案例的 PSD OuterGlow 数值当成通用规范。
+- 处理：每次都从**当前任务** PSD 的 OuterGlow 读 size / color / opacity，按 `radius = size × (titleRegion.width / assetCanvas.width)` 换算；spread 永远 0、`showShadowBehindNode=true`；`figma_apply_glow.py` 支持任意 3/6 位 hex、0–100% 不透明度、自定义跳过语言；`figma_audit.py --glow-json` 按同一份参数复核。详见 `references/deliverable-spec.md`「外发光」。

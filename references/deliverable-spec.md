@@ -82,6 +82,9 @@
 }
 ```
 
-- `radius` ≈ PSD OuterGlow size × 主标题缩放（实测 2.5 更贴近简中观感）；`spread` 必须 0；`showShadowBehindNode` 必须 true（「显示在透明区域后面」，否则马赛克）。
-- 写后 audit 加 `--glow-json figma-glow.json` 复核每个非 CN 变体主标题的 DROP_SHADOW 参数。
+- `radius` = PSD OuterGlow size × 主标题缩放（`scale = titleRegion.width / assetCanvas.width`）；实测可按简中观感微调（如 9 × 592/1531 ≈ 3.5 取 2.5）。
+- `color` / `opacity` = 该任务 PSD OuterGlow 的颜色（hex）和不透明度（0–1，CLI 传 0–100 百分比）；支持 `#FEFDD9` / `FEFDD9` / 3 位简写。
+- `spread` 必须 0（PS choke 不换算成 spread；`figma_apply_glow.py` 会拒绝非 0 值）；`showShadowBehindNode` 必须 true（「显示在透明区域后面」，否则马赛克）。
+- `skipLanguages` 默认 `["CN"]`（CN 原图自带发光）；若某任务 CN 源图没有发光，用 `--skip-languages ""` 或列出需要加发光的语言。
+- 写后 audit 加 `--glow-json figma-glow.json` 复核每个非 CN 变体主标题的 DROP_SHADOW 参数。容差：半径 ±0.3、颜色 ±2/255、不透明度 ±0.02、偏移 ±0.3；glow json 里 `opacity` 写 `0.79` 或 `79`、`color` 写 `[r,g,b]` 或 `#RRGGBB` 都能识别；同一图层有多个投影时取可见的 DROP_SHADOW 复核。
 

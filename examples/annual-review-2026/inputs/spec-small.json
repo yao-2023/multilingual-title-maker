@@ -1,0 +1,20 @@
+{
+  "task": "年终数据 KV（3 语言本地回归子集）",
+  "languages": ["TC", "EN", "TH"],
+  "componentSet": {
+    "name": "年终数据 KV · 标题",
+    "variantProperty": "语言",
+    "defaultVariant": "TC"
+  },
+  "frame": { "width": 592, "height": 348 },
+  "assetCanvas": { "width": 1531, "height": 412, "anchor": [1191, 895] },
+  "titleRegion": { "x": 0, "y": 108.55, "width": 592, "height": 159.31 },
+  "layers": [
+    { "name": "标题装饰 / 线谱", "type": "image", "z": 0, "source": "psd", "tightAlpha": true },
+    { "name": "主标题", "type": "image", "z": 1, "source": "cn-psd | mivo", "tightAlpha": true },
+    { "name": "标题装饰 / 音符星点", "type": "image", "z": 2, "source": "psd", "tightAlpha": true },
+    { "name": "副标题 / 文字", "type": "text", "z": 4, "font": "Noto Sans TC", "fontSize": 35.4, "maxLines": 3 }
+  ],
+  "textRules": { "maxLines": 3 },
+  "checks": { "decoParity": true, "edgeAlphaZero": true, "safeMarginPct": 3, "componentVariants": true, "crossPageAudit": true }
+}

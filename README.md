@@ -10,6 +10,7 @@
 - **文字可编辑**：副标题、活动时间、日期是 Figma 可编辑文字（Noto Sans），不强制两行——放不下才换行，最多三行。
 - **外发光可调**：非简中主标题用 Figma 投影（Drop shadow）效果还原简中的外发光，半径/颜色/透明度都能在 Figma 面板里调。
 - **交付更稳**：只改指定页面、旧稿不动，写完自动回读核对；拆层 → 出图 → 检查切边 → 合成预览 → 上传 → 建组件 → 复核可一条流程跑完，支持批量与断点续跑。
+- **检查报告看得懂**：`check_report.py` 把各份校验/审计结果汇总成一页中文，直接说「12 个语言都在」「主标题边缘没有白边」「外发光和简中一致，半径可调」「副标题底能包住两行字」，不丢 json 指标。
 
 ## 仓库与克隆
 
@@ -55,6 +56,8 @@ git add -A && git commit -m "…" && git push origin main
 - 多语言翻译（主标题 / 副标题 / 活动时间 / 日期）
 - 目标 Figma 页面链接（明确授权）与简中 frame 尺寸
 - PhotoCraft（PSD 拆层，不用 Photoshop）、Mivo（`banana3`）、Python 3 + Pillow + numpy
+
+完整材料清单见 [`references/next-round-checklist.md`](references/next-round-checklist.md)（新 PSD + 新语言翻译 + 授权 Figma 链接，不复用旧项目素材）。
 
 ## 脚本用法
 
@@ -156,12 +159,15 @@ python3 scripts/check_fonts.py --spec task/deliverable-spec.json \
 # PSD 元数据缓存（get / status / clear）
 python3 scripts/psd_meta_cache.py get --psd <psd> --cache task/psd-cache.json --out task/psd.json
 python3 scripts/psd_meta_cache.py status --cache task/psd-cache.json
+
+# 设计师能看懂的一页检查报告（自动发现任务目录里的校验/审计/发光报告）
+python3 scripts/check_report.py --workdir task
 ```
 
 ### 测试
 
 ```bash
-python3 -m unittest tests.test_scripts -v   # 18 项
+python3 -m unittest discover -s tests -v   # 28 项
 ```
 
 ## 测试案例
@@ -176,6 +182,7 @@ python3 -m unittest tests.test_scripts -v   # 18 项
 - `references/script-inventory.md` — 脚本清单（P0 / P1 / P2 + 用法示例）
 - `references/deliverable-spec.md` — 交付合同
 - `references/mivo-prompt-template.md` — Mivo 提示词模板
+- `references/next-round-checklist.md` — 下一轮实战材料清单
 - `tests/test_scripts.py` — 脚本测试
 - `examples/annual-review-2026/` — 测试案例（年终数据 KV）
 
