@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "candidate": "task/raw-test/deco-notes-full.png",
+  "golden": "task/out/cn-figma-title.png",
+  "metrics": {
+    "candidate": {
+      "size": [
+        1531,
+        412
+      ],
+      "mask_px": 5313,
+      "alpha_sum": 4934.72,
+      "bbox": [
+        60,
+        3,
+        1531,
+        404
+      ],
+      "edge_alpha": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0,
+        "right": 157.0
+      },
+      "golden_edge_alpha": {
+        "top": 4.0,
+        "bottom": 2.0,
+        "left": 109.0,
+        "right": 120.0
+      },
+      "min_pad": 0
+    },
+    "threshold": 32,
+    "golden": {
+      "mask_px": 321680,
+      "excluded": false,
+      "bbox": [
+        0,
+        3,
+        1531,
+        409
+      ]
+    },
+    "golden_mode": "full",
+    "compare": {
+      "intersection_px": 5141,
+      "union_px": 321852,
+      "support_ratio": 0.9676,
+      "unsupported_ratio": 0.0324,
+      "iou": 0.016,
+      "ring_golden_ratio": 0.0343,
+      "diff_mean": 9.66,
+      "diff_px_gt24": 772
+    },
+    "projection": {
+      "candidate_wide_rows": [],
+      "candidate_wide_cols": [],
+      "golden_wide_rows": [
+        [
+          182,
+          183
+        ],
+        [
+          199,
+          200
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          233,
+          234
+        ]
+      ],
+      "golden_wide_cols": [
+        [
+          969,
+          972
+        ]
+      ],
+      "wide_frac": 0.88
+    }
+  },
+  "checks": [
+    {
+      "name": "non_empty",
+      "ok": true,
+      "detail": "candidate mask px=5313"
+    },
+    {
+      "name": "edge_alpha",
+      "ok": true,
+      "detail": "max=157.0 golden={'top': 4.0, 'bottom': 2.0, 'left': 109.0, 'right': 120.0} excess={'top': -4.0, 'bottom': -2.0, 'left': -109.0, 'right': 37.0} tol=40.0"
+    },
+    {
+      "name": "padding",
+      "ok": true,
+      "detail": "min_pad=0 required=0"
+    },
+    {
+      "name": "golden_support",
+      "ok": true,
+      "detail": "support=0.968 min=0.9"
+    },
+    {
+      "name": "ring_golden",
+      "ok": true,
+      "detail": "ring_golden=0.034 max=0.15"
+    }
+  ],
+  "issues": []
+}

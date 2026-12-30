@@ -1,0 +1,74 @@
+{
+ "CN": {
+  "title": "年度回顾",
+  "subtitle": "小镇电台午夜栏目",
+  "activity": "活动时间",
+  "date": "1月1日 19:00-1月12日 19:00(UTC+8)"
+ },
+ "TC": {
+  "title": "年度回顧",
+  "subtitle": "小鎮電台午夜專欄",
+  "activity": "活動時間",
+  "date": "1月1日 19:00-1月12日 19:00(UTC+8)"
+ },
+ "EN": {
+  "title": "Year in Review",
+  "subtitle": "Heartopia Midnight Radio",
+  "activity": "Event Duration",
+  "date": "January 1, 6:00 AM - January 12, 6:00 AM (UTC-5)"
+ },
+ "KR": {
+  "title": "한 해의 추억",
+  "subtitle": "마을 라디오 심야 특집",
+  "activity": "이벤트 기간",
+  "date": "1월 1일 20:00 ~ 1월 12일 20:00 (UTC+9)"
+ },
+ "ES": {
+  "title": "Resumen del año",
+  "subtitle": "Radio de medianoche de Heartopia",
+  "activity": "Duración del evento",
+  "date": "01/01 12:00 - 12/01 12:00 (UTC+1)"
+ },
+ "PT": {
+  "title": "Retrospectiva do Ano",
+  "subtitle": "Programa da Meia-Noite da Rádio da Vila",
+  "activity": "Período do evento",
+  "date": "1º de janeiro, às 6h – 12 de janeiro, às 6h (UTC-5)"
+ },
+ "JP": {
+  "title": "一年の振り返り",
+  "subtitle": "ハートピア深夜ラジオ",
+  "activity": "イベント期間",
+  "date": "1月1日 20:00~1月12日 20:00(UTC+9)"
+ },
+ "FR": {
+  "title": "Rétrospective de l'année",
+  "subtitle": "Émission de minuit de Radio Heartopia",
+  "activity": "Période",
+  "date": "du 1er janvier 2027 à 12 h 00 au 12 janvier 2027 à 12 h 00 (UTC+1)"
+ },
+ "DE": {
+  "title": "Jahresrückblick",
+  "subtitle": "Stadtradio um Mitternacht",
+  "activity": "Eventzeitraum",
+  "date": "1. Januar 2027, 12:00 Uhr – 12. Januar 2027, 12:00 Uhr (UTC+1)"
+ },
+ "TH": {
+  "title": "สรุปความทรงจำแห่งปี",
+  "subtitle": "สถานีวิทยุหมู่บ้านยามเที่ยงคืน",
+  "activity": "เวลากิจกรรม",
+  "date": "1 ม.ค. 2027 เวลา 18:00 น. – 12 ม.ค. 2027 เวลา 18:00 น. (UTC+7)"
+ },
+ "RU": {
+  "title": "итоги года",
+  "subtitle": "Полуночное радио городка",
+  "activity": "Период события",
+  "date": "1 января 19:00 – 12 января 19:00 (UTC+8)"
+ },
+ "ID": {
+  "title": "Kilas Balik Tahunan",
+  "subtitle": "Program Tengah Malam Radio Heartopia",
+  "activity": "Periode Event",
+  "date": "1 Januari 2027 pukul 19:00 hingga 12 Januari 2027 pukul 19:00 (UTC+8)"
+ }
+}

@@ -1,0 +1,205 @@
+{
+  "canvas": {
+    "width": 1531,
+    "height": 412,
+    "anchor": [
+      1191,
+      895
+    ]
+  },
+  "psd": "/Users/zhengyao/Library/Mobile Documents/com~apple~CloudDocs/心动项目素材.library/images/MXYDLZ8IG3GQF.info/年终数据KV_1123.psd",
+  "entries": [
+    {
+      "name": "标题装饰 / 线谱",
+      "id": "deco-lines",
+      "kind": "vector_group",
+      "source_kind": "vector_reconstructed",
+      "vectorStrokes": [
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignCenter",
+          "color": [
+            205,
+            155,
+            105
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignCenter",
+          "color": [
+            205,
+            155,
+            105
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignCenter",
+          "color": [
+            205,
+            155,
+            105
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignCenter",
+          "color": [
+            205,
+            155,
+            105
+          ]
+        }
+      ],
+      "groupMask": true,
+      "sourceNodes": [
+        "中间纸+文案/文案/主标题/线谱"
+      ],
+      "file": "deco-lines-full.png",
+      "canvas": [
+        1531,
+        412
+      ],
+      "alpha_sum": 3677,
+      "alpha_bbox": [
+        0,
+        182,
+        1473,
+        236
+      ],
+      "tightFile": "deco-lines-tight.png",
+      "tight_bbox": [
+        0,
+        182,
+        1473,
+        236
+      ],
+      "offset": [
+        0,
+        182
+      ],
+      "size": [
+        1473,
+        54
+      ]
+    },
+    {
+      "name": "标题装饰 / 音符星点",
+      "id": "deco-notes",
+      "kind": "vector_shapes",
+      "source_kind": "vector_reconstructed",
+      "strokeEffects": [
+        {
+          "size": 2.0,
+          "position": "outside",
+          "color": [
+            239,
+            200,
+            166
+          ],
+          "opacity": 100.0
+        },
+        {
+          "size": 2.0,
+          "position": "outside",
+          "color": [
+            239,
+            200,
+            166
+          ],
+          "opacity": 100.0
+        },
+        {
+          "size": 2.0,
+          "position": "outside",
+          "color": [
+            239,
+            200,
+            166
+          ],
+          "opacity": 100.0
+        },
+        {
+          "size": 2.0,
+          "position": "outside",
+          "color": [
+            239,
+            200,
+            166
+          ],
+          "opacity": 100.0
+        }
+      ],
+      "vectorStrokes": [
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignOutside",
+          "color": [
+            235,
+            195,
+            160
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignOutside",
+          "color": [
+            235,
+            195,
+            160
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignOutside",
+          "color": [
+            235,
+            195,
+            160
+          ]
+        },
+        {
+          "width": 2.0,
+          "alignment": "strokeStyleAlignOutside",
+          "color": [
+            235,
+            195,
+            160
+          ]
+        }
+      ],
+      "sourceNodes": [
+        "中间纸+文案/文案/主标题/音符/*",
+        "中间纸+文案/文案/主标题/椭圆 2546*"
+      ],
+      "file": "deco-notes-full.png",
+      "canvas": [
+        1531,
+        412
+      ],
+      "alpha_sum": 4935,
+      "alpha_bbox": [
+        60,
+        2,
+        1531,
+        404
+      ],
+      "tightFile": "deco-notes-tight.png",
+      "tight_bbox": [
+        60,
+        2,
+        1531,
+        404
+      ],
+      "offset": [
+        60,
+        2
+      ],
+      "size": [
+        1471,
+        402
+      ]
+    }
+  ]
+}

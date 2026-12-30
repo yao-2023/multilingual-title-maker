@@ -1,0 +1,131 @@
+{
+  "ok": true,
+  "candidate": "task/raw-test/deco-lines-full.png",
+  "golden": "task/out/cn-figma-title.png",
+  "metrics": {
+    "candidate": {
+      "size": [
+        1531,
+        412
+      ],
+      "mask_px": 13252,
+      "alpha_sum": 3678.16,
+      "bbox": [
+        0,
+        182,
+        1473,
+        236
+      ],
+      "edge_alpha": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 133.0,
+        "right": 0.0
+      },
+      "golden_edge_alpha": {
+        "top": 4.0,
+        "bottom": 2.0,
+        "left": 109.0,
+        "right": 120.0
+      },
+      "min_pad": 0
+    },
+    "threshold": 32,
+    "golden": {
+      "mask_px": 321680,
+      "excluded": false,
+      "bbox": [
+        0,
+        3,
+        1531,
+        409
+      ]
+    },
+    "golden_mode": "full",
+    "compare": {
+      "intersection_px": 13161,
+      "union_px": 321771,
+      "support_ratio": 0.9931,
+      "unsupported_ratio": 0.0069,
+      "iou": 0.0409,
+      "ring_golden_ratio": 0.6838,
+      "diff_mean": 106.85,
+      "diff_px_gt24": 8171
+    },
+    "projection": {
+      "candidate_wide_rows": [
+        [
+          182,
+          183
+        ],
+        [
+          199,
+          200
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          234,
+          234
+        ]
+      ],
+      "candidate_wide_cols": [],
+      "golden_wide_rows": [
+        [
+          182,
+          183
+        ],
+        [
+          199,
+          200
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          233,
+          234
+        ]
+      ],
+      "golden_wide_cols": [
+        [
+          969,
+          972
+        ]
+      ],
+      "wide_frac": 0.88,
+      "missing_wide_rows": []
+    }
+  },
+  "checks": [
+    {
+      "name": "non_empty",
+      "ok": true,
+      "detail": "candidate mask px=13252"
+    },
+    {
+      "name": "edge_alpha",
+      "ok": true,
+      "detail": "max=133.0 golden={'top': 4.0, 'bottom': 2.0, 'left': 109.0, 'right': 120.0} excess={'top': -4.0, 'bottom': -2.0, 'left': 24.0, 'right': -120.0} tol=40.0"
+    },
+    {
+      "name": "padding",
+      "ok": true,
+      "detail": "min_pad=0 required=0"
+    },
+    {
+      "name": "golden_support",
+      "ok": true,
+      "detail": "support=0.993 min=0.9"
+    },
+    {
+      "name": "wide_rows",
+      "ok": true,
+      "detail": "missing=[]"
+    }
+  ],
+  "issues": []
+}

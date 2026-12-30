@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "manifest": "task/out-local/manifest.json",
+  "spec": "task/spec-small.json",
+  "languages": {
+    "EN": {
+      "ok": true,
+      "issues": []
+    },
+    "TH": {
+      "ok": true,
+      "issues": []
+    },
+    "TC": {
+      "ok": true,
+      "issues": []
+    }
+  },
+  "checks": [
+    {
+      "name": "languages",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "frame_size",
+      "ok": true,
+      "detail": "manifest frame={'width': 592, 'height': 348} spec={'width': 592, 'height': 348}"
+    },
+    {
+      "name": "lang:EN",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "lang:TH",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "lang:TC",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "issues": []
+}

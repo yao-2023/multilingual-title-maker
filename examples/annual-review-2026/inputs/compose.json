@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "languages": {
+  "EN": {
+   "transform": {
+    "scale": 0.3022403657740039,
+    "offsetX": 82.87,
+    "offsetY": 124.99
+   },
+   "layers": [
+    {
+     "name": "标题装饰 / 线谱",
+     "type": "image",
+     "file": "task/raw-test/deco-lines-full.png"
+    },
+    {
+     "name": "主标题",
+     "type": "image",
+     "file": "task/out/titles/en.png",
+     "fit": "titleRegion"
+    },
+    {
+     "name": "标题装饰 / 音符星点",
+     "type": "image",
+     "file": "task/raw-test/deco-notes-full.png"
+    },
+    {
+     "name": "副标题 / 文字",
+     "type": "text",
+     "text": "Heartopia Midnight Radio",
+     "fontSize": 33.4,
+     "x": 20.18,
+     "y": 52.0,
+     "maxWidth": 551.16
+    }
+   ]
+  },
+  "TH": {
+   "transform": {
+    "scale": 0.24946440235140432,
+    "offsetX": 123.26,
+    "offsetY": 136.19
+   },
+   "layers": [
+    {
+     "name": "标题装饰 / 线谱",
+     "type": "image",
+     "file": "task/raw-test/deco-lines-full.png"
+    },
+    {
+     "name": "主标题",
+     "type": "image",
+     "file": "task/out/titles/th.png",
+     "fit": "titleRegion"
+    },
+    {
+     "name": "标题装饰 / 音符星点",
+     "type": "image",
+     "file": "task/raw-test/deco-notes-full.png"
+    },
+    {
+     "name": "副标题 / 文字",
+     "type": "text",
+     "text": "สถานีวิทยุหมู่บ้านยามเที่ยงคืน",
+     "fontSize": 33.4,
+     "x": 20.18,
+     "y": 52.0,
+     "maxWidth": 551.16
+    }
+   ]
+  },
+  "TC": {
+   "layers": [
+    {
+     "name": "标题装饰 / 线谱",
+     "type": "image",
+     "file": "task/raw-test/deco-lines-full.png"
+    },
+    {
+     "name": "主标题",
+     "type": "image",
+     "file": "task/out/titles/tc.png",
+     "fit": "titleRegion"
+    },
+    {
+     "name": "标题装饰 / 音符星点",
+     "type": "image",
+     "file": "task/raw-test/deco-notes-full.png"
+    },
+    {
+     "name": "副标题 / 文字",
+     "type": "text",
+     "text": "小鎮電台午夜專欄",
+     "fontSize": 33.4,
+     "x": 20.18,
+     "y": 52.0,
+     "maxWidth": 551.16
+    }
+   ]
+  }
+ }
+}

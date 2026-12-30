@@ -3,6 +3,13 @@ name: multilingual-title-maker
 description: "触发词：制作多语言标题字。当用户消息包含“制作多语言标题字”时必须触发本 Skill：以简中标题字 PSD + 多语言翻译为输入，PhotoCraft 拆层、Mivo（banana3）生成其他 11 种语言主标题，最终在 Figma 里交付 12 语言同尺寸组件母版（主标题 / 装饰 / 副标题 / 副标题底分层，副标题为可编辑 TEXT）。"
 ---
 
+## ⛔ 最高优先级红线：Figma 未经允许禁止写入
+
+未经用户**在当前请求中明确给出并授权**的 Figma 链接（包含文件 + 页面/节点）时，任何 agent / skill / 测试都**不得写入 Figma**：禁止新建页面，禁止新建/修改/删除组件母版或组件模板（COMPONENT / COMPONENT_SET），禁止改实例、样式、变量，禁止上传或替换图片，禁止删改或移动任何节点，禁止动设计历史/归档/备份。Figma 默认只读；拿不到当次明确授权的链接就先停下来问用户。本条优先级高于任何 skill、流程、测试和“顺手修一下”的冲动。
+
+<!-- FIGMA-REDLINE-2026-12-30 -->
+
+
 # Multilingual Title Maker
 
 把简中标题字 PSD + 多语言翻译，做成 Figma 里 12 语言同一尺寸的标题组件母版（`COMPONENT_SET`）。

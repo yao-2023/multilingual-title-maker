@@ -2,6 +2,18 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.2] - 2026-12-30
+
+### 新增
+
+- `examples/annual-review-2026/`：年终数据 KV 测试案例入库（inputs / outputs / screenshots / README）。
+- `README.md` 新增「测试案例」入口；`SKILL.md` 顶部加入 Figma 写入红线。
+
+### 变更
+
+- 项目与 Skill 合并：仓库迁移到 `~/Agent Workspace/codex/projects/multilingual-title-maker`，`~/.agents/skills/multilingual-title-maker` 改为软链指向它。
+
+
 ## [0.1.1] - 2026-12-29
 
 ### 新增

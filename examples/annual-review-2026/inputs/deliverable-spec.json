@@ -1,0 +1,34 @@
+{
+  "task": "年终数据 KV",
+  "languages": ["CN", "TC", "EN", "KR", "ES", "PT", "JP", "FR", "DE", "TH", "RU", "ID"],
+  "componentSet": {
+    "name": "年终数据 KV · 标题",
+    "variantProperty": "语言",
+    "defaultVariant": "CN",
+    "description": "《心动小镇》年终数据 KV 多语言标题字（12 语言组件母版）"
+  },
+  "frame": { "width": 592, "height": 348 },
+  "assetCanvas": { "width": 1531, "height": 412, "anchor": [1191, 895] },
+  "titleRegion": { "x": 0, "y": 108.55, "width": 592, "height": 159.31 },
+  "layers": [
+    { "name": "标题装饰 / 线谱", "type": "image", "z": 0, "source": "psd", "tightAlpha": true },
+    { "name": "主标题", "type": "image", "z": 1, "source": "cn-psd | mivo", "tightAlpha": true },
+    { "name": "标题装饰 / 音符星点", "type": "image", "z": 2, "source": "psd", "tightAlpha": true },
+    { "name": "副标题 / 底", "type": "image", "z": 3, "source": "psd", "optional": true },
+    { "name": "副标题 / 文字", "type": "text", "z": 4, "font": "Noto Sans TC", "fontSize": 35.4, "maxLines": 3 },
+    { "name": "活动时间", "type": "text", "z": 5 },
+    { "name": "日期", "type": "text", "z": 6 }
+  ],
+  "textRules": {
+    "maxLines": 3,
+    "wrapPolicy": "单行优先，塞不下再 2 行，2 行塞不下再 3 行；按语种断行规则",
+    "fonts": { "CN": "Noto Sans SC", "TC": "Noto Sans TC", "JP": "Noto Sans JP", "KR": "Noto Sans KR", "TH": "Noto Sans Thai" }
+  },
+  "checks": {
+    "decoParity": true,
+    "edgeAlphaZero": true,
+    "safeMarginPct": 3,
+    "componentVariants": true,
+    "crossPageAudit": true
+  }
+}

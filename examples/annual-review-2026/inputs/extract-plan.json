@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "name": "标题装饰 / 线谱",
+      "id": "deco-lines",
+      "kind": "vector_group",
+      "path": "中间纸+文案/文案/主标题/线谱"
+    },
+    {
+      "name": "标题装饰 / 音符星点",
+      "id": "deco-notes",
+      "kind": "vector_shapes",
+      "paths": [
+        "中间纸+文案/文案/主标题/音符/*",
+        "中间纸+文案/文案/主标题/椭圆 2546*"
+      ]
+    }
+  ]
+}

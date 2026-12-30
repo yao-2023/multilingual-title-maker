@@ -1,0 +1,73 @@
+{
+  "ok": false,
+  "componentSetId": "4025:15",
+  "setName": "年终数据 KV · 标题",
+  "pageId": "2833:698",
+  "variantGroupProperties": {
+    "语言": {
+      "values": [
+        "CN",
+        "TC",
+        "EN",
+        "KR",
+        "ES",
+        "PT",
+        "JP",
+        "FR",
+        "DE",
+        "TH",
+        "RU",
+        "ID"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "variantProperty",
+      "ok": false,
+      "detail": "语言 values=['CN', 'TC', 'EN', 'KR', 'ES', 'PT', 'JP', 'FR', 'DE', 'TH', 'RU', 'ID'] expected=['EN', 'TH', 'TC']"
+    },
+    {
+      "name": "variantCount",
+      "ok": false,
+      "detail": "count=12 expected=3"
+    },
+    {
+      "name": "variant:EN",
+      "ok": false,
+      "detail": "size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']"
+    },
+    {
+      "name": "variant:TH",
+      "ok": false,
+      "detail": "size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']"
+    },
+    {
+      "name": "variant:TC",
+      "ok": false,
+      "detail": "size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']"
+    },
+    {
+      "name": "glow:EN",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "glow:TH",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "glow:TC",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "issues": [
+    "variantProperty: 语言 values=['CN', 'TC', 'EN', 'KR', 'ES', 'PT', 'JP', 'FR', 'DE', 'TH', 'RU', 'ID'] expected=['EN', 'TH', 'TC']",
+    "variantCount: count=12 expected=3",
+    "variant:EN: size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']",
+    "variant:TH: size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']",
+    "variant:TC: size 591.5233764648438x348.4742736816406 != 592.0x348.0; layer names/order mismatch: figma=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '装饰 / 顶部声波', '副标题', '活动时间', '日期'] manifest=['标题装饰 / 线谱', '主标题', '标题装饰 / 音符星点', '副标题 / 文字']"
+  ]
+}

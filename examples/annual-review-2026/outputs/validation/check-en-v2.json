@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "image": "task/mivo/en-v2.png",
+  "metrics": {
+    "size": [
+      4096,
+      1024
+    ],
+    "aspect": 4.0,
+    "mask_px": 827710,
+    "bbox": [
+      129,
+      140,
+      3980,
+      933
+    ],
+    "margins_pct": {
+      "top_pct": 13.67,
+      "bottom_pct": 8.89,
+      "left_pct": 3.15,
+      "right_pct": 2.83
+    },
+    "min_margin_pct": 2.83,
+    "edge_alpha": {
+      "top": 2.0,
+      "bottom": 2.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    "border_mask_px": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "corner_alpha": {
+      "tl": 0.0,
+      "tr": 0.0,
+      "bl": 0.0,
+      "br": 0.0
+    },
+    "alpha_mean": 250.75,
+    "color_mean": [
+      216.1,
+      168.0,
+      109.8
+    ],
+    "seams": {
+      "max_col_run": 56,
+      "max_row_run": 178,
+      "max_run_frac": 0.055,
+      "cols": [],
+      "rows": []
+    },
+    "reference": {
+      "color_mean": [
+        226.1,
+        188.7,
+        139.1
+      ],
+      "color_diff": 37.26,
+      "alpha_mean": 216.22,
+      "coverage": 0.985,
+      "candidate_coverage": 0.728
+    }
+  },
+  "checks": [
+    {
+      "name": "non_empty",
+      "ok": true,
+      "detail": "mask_px=827710"
+    },
+    {
+      "name": "edge_alpha",
+      "ok": true,
+      "detail": "edges={'top': 2.0, 'bottom': 2.0, 'left': 0.0, 'right': 0.0} threshold=8.0"
+    },
+    {
+      "name": "truncation",
+      "ok": true,
+      "detail": "border_px={'top': 0, 'bottom': 0, 'left': 0, 'right': 0} max=4"
+    },
+    {
+      "name": "corner_alpha",
+      "ok": true,
+      "detail": "corners={'tl': 0.0, 'tr': 0.0, 'bl': 0.0, 'br': 0.0} threshold=16.0"
+    },
+    {
+      "name": "safe_margin",
+      "ok": true,
+      "detail": "margins={'top_pct': 13.67, 'bottom_pct': 8.89, 'left_pct': 3.15, 'right_pct': 2.83} min_required=2.0"
+    },
+    {
+      "name": "color_diff",
+      "ok": true,
+      "detail": "color_diff=37.3 max=60.0"
+    }
+  ],
+  "issues": [],
+  "note": "Automated checks only; copy must be reviewed character by character."
+}

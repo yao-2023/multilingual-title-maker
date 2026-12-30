@@ -1,0 +1,327 @@
+{
+  "spec": "task/deliverable-spec.json",
+  "frame": {
+    "width": 592,
+    "height": 348
+  },
+  "languages": {
+    "EN": {
+      "transform": {
+        "scale": 0.30224,
+        "offsetX": 82.87,
+        "offsetY": 124.99
+      },
+      "layers": [
+        {
+          "name": "标题装饰 / 线谱",
+          "type": "image",
+          "file": "task/raw-test/deco-lines-full.png",
+          "fit": null,
+          "x": 82.87,
+          "y": 180.0,
+          "width": 445.2,
+          "height": 16.32,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "crop": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "cropSize": [
+            1473,
+            54
+          ]
+        },
+        {
+          "name": "主标题",
+          "type": "image",
+          "file": "task/out/titles/en.png",
+          "fit": "titleRegion",
+          "x": 0.0,
+          "y": 108.55,
+          "width": 592.0,
+          "height": 159.31,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            0,
+            48,
+            1531,
+            363
+          ],
+          "crop": null
+        },
+        {
+          "name": "标题装饰 / 音符星点",
+          "type": "image",
+          "file": "task/raw-test/deco-notes-full.png",
+          "fit": null,
+          "x": 101.0,
+          "y": 125.9,
+          "width": 444.6,
+          "height": 121.2,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "crop": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "cropSize": [
+            1471,
+            401
+          ]
+        },
+        {
+          "name": "副标题 / 文字",
+          "type": "text",
+          "text": "Heartopia Midnight Radio",
+          "lines": [
+            "Heartopia Midnight Radio"
+          ],
+          "lineCount": 1,
+          "font": "",
+          "fontSize": 33.4,
+          "lineHeight": 40.08,
+          "x": 20.18,
+          "y": 52.0,
+          "width": 410.82,
+          "height": 40.08
+        }
+      ]
+    },
+    "TH": {
+      "transform": {
+        "scale": 0.24946,
+        "offsetX": 123.26,
+        "offsetY": 136.19
+      },
+      "layers": [
+        {
+          "name": "标题装饰 / 线谱",
+          "type": "image",
+          "file": "task/raw-test/deco-lines-full.png",
+          "fit": null,
+          "x": 123.26,
+          "y": 181.59,
+          "width": 367.46,
+          "height": 13.47,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "crop": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "cropSize": [
+            1473,
+            54
+          ]
+        },
+        {
+          "name": "主标题",
+          "type": "image",
+          "file": "task/out/titles/th.png",
+          "fit": "titleRegion",
+          "x": 0.0,
+          "y": 108.55,
+          "width": 592.0,
+          "height": 159.31,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            0,
+            76,
+            1531,
+            336
+          ],
+          "crop": null
+        },
+        {
+          "name": "标题装饰 / 音符星点",
+          "type": "image",
+          "file": "task/raw-test/deco-notes-full.png",
+          "fit": null,
+          "x": 138.23,
+          "y": 136.94,
+          "width": 366.96,
+          "height": 100.04,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "crop": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "cropSize": [
+            1471,
+            401
+          ]
+        },
+        {
+          "name": "副标题 / 文字",
+          "type": "text",
+          "text": "สถานีวิทยุหมู่บ้านยามเที่ยงคืน",
+          "lines": [
+            "สถานีวิทยุหมู่บ้านยามเที่ยงคืน"
+          ],
+          "lineCount": 1,
+          "font": "Noto Sans Thai",
+          "fontSize": 33.4,
+          "lineHeight": 40.08,
+          "x": 20.18,
+          "y": 52.0,
+          "width": 521.04,
+          "height": 40.08
+        }
+      ]
+    },
+    "TC": {
+      "transform": {
+        "scale": 0.38668,
+        "offsetX": 0.0,
+        "offsetY": 108.55
+      },
+      "layers": [
+        {
+          "name": "标题装饰 / 线谱",
+          "type": "image",
+          "file": "task/raw-test/deco-lines-full.png",
+          "fit": null,
+          "x": 0.0,
+          "y": 178.92,
+          "width": 569.57,
+          "height": 20.88,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "crop": [
+            0,
+            182,
+            1473,
+            236
+          ],
+          "cropSize": [
+            1473,
+            54
+          ]
+        },
+        {
+          "name": "主标题",
+          "type": "image",
+          "file": "task/out/titles/tc.png",
+          "fit": "titleRegion",
+          "x": 0.0,
+          "y": 108.55,
+          "width": 592.0,
+          "height": 159.31,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            39,
+            0,
+            1491,
+            412
+          ],
+          "crop": null
+        },
+        {
+          "name": "标题装饰 / 音符星点",
+          "type": "image",
+          "file": "task/raw-test/deco-notes-full.png",
+          "fit": null,
+          "x": 23.2,
+          "y": 109.71,
+          "width": 568.8,
+          "height": 155.06,
+          "imageSize": [
+            1531,
+            412
+          ],
+          "alphaBBox": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "crop": [
+            60,
+            3,
+            1531,
+            404
+          ],
+          "cropSize": [
+            1471,
+            401
+          ]
+        },
+        {
+          "name": "副标题 / 文字",
+          "type": "text",
+          "text": "小鎮電台午夜專欄",
+          "lines": [
+            "小鎮電台午夜專欄"
+          ],
+          "lineCount": 1,
+          "font": "Noto Sans TC",
+          "fontSize": 33.4,
+          "lineHeight": 40.08,
+          "x": 20.18,
+          "y": 52.0,
+          "width": 267.2,
+          "height": 40.08
+        }
+      ]
+    }
+  }
+}

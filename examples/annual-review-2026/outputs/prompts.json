@@ -1,0 +1,177 @@
+{
+  "reference": "task/out/cn-figma-title.png",
+  "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+  "canvas": {
+    "width": 4096,
+    "height": 1024
+  },
+  "safeMarginPct": 3.0,
+  "count": 11,
+  "items": [
+    {
+      "code": "TC",
+      "language": "Traditional Chinese",
+      "copy": "年度回顧",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Traditional Chinese (TC), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\n年度回顧\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "5b3b737ac8e06e921bc8cc59b4ea24e32765efaa0eff5634adee7a86f7b03ba6",
+      "key": "TC:5b3b737ac8e0",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "EN",
+      "language": "English",
+      "copy": "Year in Review",
+      "lineBreakHint": "Year in|Review",
+      "prompt": "Recreate the main title lettering in English (EN), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nYear in Review\nAllowed line break: Year in|Review\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "439b0530bcbe64d9176f00b7a3044f34bbd0f5613783fa08a5e1a1235c367952",
+      "key": "EN:439b0530bcbe",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "KR",
+      "language": "Korean",
+      "copy": "한 해의 추억",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Korean (KR), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\n한 해의 추억\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "3535a84376d67da3fe543f0706c5e30d3045d24b1817ed79101d548f583e961b",
+      "key": "KR:3535a84376d6",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "ES",
+      "language": "Spanish",
+      "copy": "Resumen del año",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Spanish (ES), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nResumen del año\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "e4672c33074873b2d409763c5ebe4838f38ffe15cd40b73aea27f2e0b8b18b8f",
+      "key": "ES:e4672c330748",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "PT",
+      "language": "Portuguese",
+      "copy": "Retrospectiva do Ano",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Portuguese (PT), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nRetrospectiva do Ano\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "c1d239167b5fb13434ad9839c1603a44b7a2439670653d16ff2b7ff42069163f",
+      "key": "PT:c1d239167b5f",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "JP",
+      "language": "Japanese",
+      "copy": "一年の振り返り",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Japanese (JP), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\n一年の振り返り\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "05b43bdfdc043f5255a5a9c129f9adbb957b700fad0ec7027df9b30409dc5c10",
+      "key": "JP:05b43bdfdc04",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "FR",
+      "language": "French",
+      "copy": "Rétrospective de l'année",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in French (FR), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nRétrospective de l'année\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "6fda74939b029d4f45828a5edcbaa6add93a9c9cbaa8050ab2a057169a087314",
+      "key": "FR:6fda74939b02",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "DE",
+      "language": "German",
+      "copy": "Jahresrückblick",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in German (DE), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nJahresrückblick\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "ef8432d63342741782221216549b5b11228a57f9edd6001347c0f80ab6a277bc",
+      "key": "DE:ef8432d63342",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "TH",
+      "language": "Thai",
+      "copy": "สรุปความทรงจำแห่งปี",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Thai (TH), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nสรุปความทรงจำแห่งปี\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "a5e6624cff46956d390fd600bc26317b52041b9c9a1cccdb6ccf2e0bf18a8c1b",
+      "key": "TH:a5e6624cff46",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "RU",
+      "language": "Russian",
+      "copy": "итоги года",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Russian (RU), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nитоги года\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "ea03a29757baa8f1ff7ad52510e2c9ec4a45cdcbcd5b13339a54a7ec7c0ed8d2",
+      "key": "RU:ea03a29757ba",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    },
+    {
+      "code": "ID",
+      "language": "Indonesian",
+      "copy": "Kilas Balik Tahunan",
+      "lineBreakHint": "",
+      "prompt": "Recreate the main title lettering in Indonesian (ID), matching the attached reference artwork: cn-figma-title.png.\n\nCOPY (must match exactly, character for character; do not add, drop or alter any character):\nKilas Balik Tahunan\n\nSTYLE HARD CONSTRAINTS:\n- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.\n- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.\n- Gold gradient fill with subtle paper texture, thin beige stroke, soft outer glow.\n\nCOMPOSITION:\n- Canvas: 4096x1024 px, transparent background, aspect ratio 4.0.\n- Keep at least 3.0% transparent safe margin on every side; the artwork must be complete and never cropped at any edge.\n- Centered, same scale and visual placement as the reference.\n\nNEGATIVE CONSTRAINTS:\n- No extra text, no extra stroke or glow, no extra decorations, no background.\n- Do not add an extra brown stroke.",
+      "promptSha256": "c07b0ac9136488b0b4c5eb8e3adcb46bddabee2e7b891cb14468ba66fe815c39",
+      "key": "ID:c07b0ac91364",
+      "reference": "task/out/cn-figma-title.png",
+      "referenceSha256": "d990f7e368d84d607772f741ace3820b7b3bae80c6e88b902dcab40382d56dec",
+      "canvas": {
+        "width": 4096,
+        "height": 1024
+      }
+    }
+  ]
+}

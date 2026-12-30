@@ -1,0 +1,36 @@
+{
+  "componentSetId": "4025:15",
+  "name": "年终数据 KV · 标题",
+  "source": "PSD 年度回顾 group OuterGlow (size 9, choke 6%, opacity 79%, color #FEFDD9)",
+  "scale": 0.3867,
+  "figma": {
+    "effect": "DROP_SHADOW",
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "radius": 2.5,
+    "spread": 0,
+    "color": [
+      254,
+      253,
+      217
+    ],
+    "opacity": 0.79,
+    "showShadowBehindNode": true
+  },
+  "nodes": {
+    "TC": "4010:2",
+    "EN": "2829:21",
+    "KR": "2829:39",
+    "ES": "2829:57",
+    "PT": "2829:75",
+    "JP": "2829:93",
+    "FR": "2829:111",
+    "DE": "2829:129",
+    "TH": "2829:147",
+    "RU": "2829:165",
+    "ID": "2829:183"
+  },
+  "note": "showShadowBehindNode=true (Figma 面板「显示在透明区域后面」) required to avoid aliasing/mosaic; spread must stay 0 or Figma renders a full bounding-box band."
+}

@@ -161,8 +161,12 @@ python3 scripts/psd_meta_cache.py status --cache task/psd-cache.json
 ### 测试
 
 ```bash
-python3 -m unittest tests.test_scripts -v   # 16 项
+python3 -m unittest tests.test_scripts -v   # 18 项
 ```
+
+## 测试案例
+
+- [`examples/annual-review-2026`](examples/annual-review-2026/) — 年终数据 KV：12 语言组件母版（CN PSD + 11 语言 Mivo 生成 + 装饰重绘 + 外发光还原）
 
 ## 文档
 
@@ -173,4 +177,5 @@ python3 -m unittest tests.test_scripts -v   # 16 项
 - `references/deliverable-spec.md` — 交付合同
 - `references/mivo-prompt-template.md` — Mivo 提示词模板
 - `tests/test_scripts.py` — 脚本测试
+- `examples/annual-review-2026/` — 测试案例（年终数据 KV）
 
