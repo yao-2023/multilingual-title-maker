@@ -76,6 +76,17 @@ def copy_for(value):
     return ""
 
 
+def parse_line_break_value(value):
+    """Accept "line1|line2" or ["line1", "line2"]; return "line1|line2" or None."""
+    if isinstance(value, (list, tuple)):
+        parts = [str(p).strip() for p in value]
+    else:
+        parts = [p.strip() for p in str(value).split("|")]
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        return None
+    return "|".join(parts)
+
+
 def build_prompt(code, copy_text, reference_name, canvas_w, canvas_h, safe_margin_pct,
                  style_notes, negatives, line_break_hint):
     lang = LANGUAGE_NAMES.get(code, code)
@@ -131,7 +142,11 @@ def main():
     args = parser.parse_args()
 
     spec = json.loads(Path(args.spec).expanduser().read_text(encoding="utf-8"))
-    mivo_cfg = spec.get("mivo") or {}
+    mivo_cfg = spec.get("mivo")
+    if mivo_cfg is None:
+        mivo_cfg = {}
+    if not isinstance(mivo_cfg, dict):
+        raise SystemExit("deliverable-spec.json 的 mivo 必须是对象（如 {\"styleNotes\": \"...\", \"negatives\": [...]}），当前是 " + type(mivo_cfg).__name__)
     spec_style_notes = mivo_cfg.get("styleNotes", "")
     if spec_style_notes is not None and not isinstance(spec_style_notes, str):
         raise SystemExit("mivo.styleNotes must be a string")
@@ -159,14 +174,23 @@ def main():
             codes = [c for c in codes if c != "CN"]
 
     hints = {}
+    # 先读 deliverable-spec.json 的 lineBreak（{CODE: "第一行|第二行"} 或 {CODE: ["第一行", "第二行"]}），命令行再覆盖
+    spec_line_breaks = spec.get("lineBreak") or {}
+    if not isinstance(spec_line_breaks, dict):
+        raise SystemExit("deliverable-spec.json 的 lineBreak 必须是对象：{语言: \"第一行|第二行\"}")
+    for raw_code, value in spec_line_breaks.items():
+        parsed = parse_line_break_value(value)
+        if not parsed:
+            raise SystemExit(f"spec.lineBreak[{raw_code}] must be exactly two non-empty lines (A|B)")
+        hints[str(raw_code).strip().upper()] = parsed
     for item in args.line_break or []:
         if "=" not in item:
             raise SystemExit("--line-break must be CODE=line1|line2")
         code, value = item.split("=", 1)
-        parts = [p.strip() for p in value.split("|")]
-        if len(parts) != 2 or not parts[0] or not parts[1]:
+        parsed = parse_line_break_value(value)
+        if not parsed:
             raise SystemExit("--line-break must be CODE=line1|line2 (exactly two non-empty lines)")
-        hints[code.strip().upper()] = "|".join(parts)
+        hints[code.strip().upper()] = parsed
 
     items = []
     missing = []

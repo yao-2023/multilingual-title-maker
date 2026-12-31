@@ -201,7 +201,7 @@ python3 scripts/check_report.py --workdir task
 ### 测试
 
 ```bash
-python3 -m unittest discover -s tests -v   # 38 项
+python3 -m unittest discover -s tests -v   # 42 项
 ```
 
 ## 测试案例

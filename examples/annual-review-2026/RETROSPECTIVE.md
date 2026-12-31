@@ -1,7 +1,7 @@
 # 踩坑与优化记录 — 年终数据 KV 多语言标题字
 
 案例：`examples/annual-review-2026`（Figma 组件母版 `4025:15`，12 语言）。
-完整条目见 `references/pitfalls.md`（1–15）；这里是本案例的经过、评审结论与已落实的优化。
+完整条目见 `references/pitfalls.md`（1–19）；这里是本案例的经过、评审结论与已落实的优化。
 
 ## 一、这轮踩过的坑（按发生顺序）
 
@@ -29,7 +29,7 @@
 - 交付合同 + 本地合成预览 + 合同校验：`deliverable-spec.json` / `compose_frames.py` / `validate_outputs.py`。
 - Figma 组件集一步到位 + 写后复核：`figma_build_component_set.py` / `figma_apply_glow.py` / `figma_audit.py --glow-json`。
 - 效率：批量上传（`upload_assets.py`）、批量截图（`screenshot.py`，202 退避）、Mivo 并行缓存（`mivo_batch.py`）、orchestrator 断点续跑、PSD 元数据缓存（`psd_meta_cache.py`，2.8s → 0.09s）、字体检查（`check_fonts.py`）。
-- 文档：15 条踩坑、脚本清单、交付合同、Mivo 模板、CHANGELOG、18 项测试。
+- 文档：19 条踩坑、脚本清单、交付合同、Mivo 模板、CHANGELOG、42 项测试。
 
 ## 四、本地缓存
 

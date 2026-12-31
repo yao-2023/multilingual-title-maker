@@ -2,6 +2,21 @@
 
 本 Skill 的变更记录。日期格式 YYYY-MM-DD，按版本从新到旧排列。
 
+## [0.1.7] - 2026-12-31
+
+### 复核遗留建议（2026-12-31 复核非阻断项）已落实
+
+- `compose_frames.py`：文本框 `boxWidth` 比 `maxWidth` 窄时，折行宽度改用两者中更窄的一个（按文本框折行）；补用例。
+- `mivo_prompt_builder.py`：自动读 `deliverable-spec.json` 的 `lineBreak`（`"第一行|第二行"` 或两元素数组），命令行 `--line-break` 优先覆盖；`mivo` 块非对象时给出中文报错。
+- `validate_outputs.py`：`maxTitleWidth` 改用 `is None` 判断，显式写 `0` 不再回落 2400。
+- `figma_build_component_set.py`：字体回退加载与写入共用同一个 `fontName` 对象；`hexToRgb` 支持 3/4/8 位 hex，非法值兜底黑色。
+- `examples/annual-review-2026/RETROSPECTIVE.md`：对齐旧计数（踩坑 1–19 条、42 项测试）。
+- 文档对齐：SKILL / deliverable-spec / script-inventory / README 同步 `lineBreak` 自动读入、`boxWidth` 折行与测试计数。
+
+### 测试
+
+- 新增 4 项：`boxWidth` 折行、spec `lineBreak` 自动读入 + 命令行覆盖 + 非法值/mivo 块报错、`maxTitleWidth=0` 拦截、Figma 构建 JS 字体回退与 hex 兜底断言。测试总数 38 → 42 项。
+
 ## [0.1.6] - 2026-12-31
 
 ### 新增规则

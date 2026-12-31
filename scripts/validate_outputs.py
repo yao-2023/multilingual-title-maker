@@ -36,7 +36,8 @@ def main():
     frame = spec.get("frame") or {}
     frame_w, frame_h = float(frame["width"]), float(frame["height"])
     text_rules = spec.get("textRules") or {}
-    max_title_width = float(spec.get("maxTitleWidth") or 2400)
+    raw_max_title_width = spec.get("maxTitleWidth")
+    max_title_width = 2400.0 if raw_max_title_width is None else float(raw_max_title_width)
     max_lines = int(text_rules.get("maxLines", 3))
     spec_layers = spec.get("layers") or []
     layer_meta = {}

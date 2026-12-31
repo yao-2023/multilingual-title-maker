@@ -231,13 +231,19 @@ def main():
                 text = str(layer.get("text", "")).strip()
                 font_size = float(layer.get("fontSize") or 32)
                 max_width = float(layer.get("maxWidth") or frame_w)
+                box_width = layer.get("boxWidth")
+                if box_width:
+                    box_width = float(box_width)
+                    if box_width > 0:
+                        # 文本框比 maxWidth 窄时，按更窄的文本框折行
+                        max_width = min(max_width, box_width)
                 max_lines = int(layer.get("maxLines") or max_lines_default)
                 font_path = layer.get("fontPath") or fonts_by_code.get(code)
                 measure_font = _load_font(font_path, font_size) if font_path else None
                 lines = wrap_text(text, font_size, max_width, max_lines, measure_font)
                 width = max(_measure(line, font_size, measure_font) for line in lines) if lines else 0
-                if layer.get("boxWidth"):
-                    width = float(layer["boxWidth"])
+                if box_width:
+                    width = float(box_width)
                 line_height = float(layer.get("lineHeight") or font_size * 1.2)
                 height = line_height * len(lines)
                 x = float(layer.get("x", (frame_w - width) / 2.0))

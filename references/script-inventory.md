@@ -121,7 +121,8 @@ python3 scripts/mivo_prompt_builder.py \
 - 默认给 spec 里除 CN 外的所有语言生成；`--languages EN,TH` 可只做最小验证。
 - prompts.json 含 `prompt` / `promptSha256` / `referenceSha256` / `key`，可用于 P1 缓存去重。
 - 固定写一条字形手感（letterform）通用约束，不写死具体风格词；任务级字形/材质词写进 `deliverable-spec.json` 的 `mivo.styleNotes`（字符串）与 `mivo.negatives`（字符串数组），脚本自动带入（`--negative` 在 spec 基础上叠加；`--style-notes` 传了则覆盖 spec 的 styleNotes）。
-- `--line-break CODE=A|B` 输出硬约束 `LINE LAYOUT (MANDATORY): EXACTLY TWO lines ...`；必须恰好两段非空，否则报错退出。
+- `--line-break CODE=A|B` 输出硬约束 `LINE LAYOUT (MANDATORY): EXACTLY TWO lines ...`；必须恰好两段非空，否则报错退出。也可把断点写进 `deliverable-spec.json` 的 `lineBreak`（如 `{"EN": "Year in|Review"}`，值也支持 `["第一行", "第二行"]`），脚本自动读入；命令行 `--line-break` 优先覆盖 spec。
+- `mivo` 块不是对象（例如误写成字符串）时给出中文报错并退出，不再抛 Python 异常。
 
 ### compose_frames.py
 
@@ -150,7 +151,7 @@ compose.json 每个语言：
 
 - 省略 `transform` 时用 spec 的 titleRegion 映射（`scale = titleRegion.width / assetCanvas.width`）。
 - 图片层按自身 alpha bbox × transform 算矩形并记录 `crop`（供 Figma 上传时裁切）；`fit: "titleRegion"` 的主标题直接铺 titleRegion；图片层可用 `transform: {scale, offsetX, offsetY}` 单独覆盖。
-- 文本层自动换行（最多 3 行，来自 spec.textRules.maxLines）；翻译里已有的 `\n` 是硬换行，超出行数时溢出合并到末行（不丢字）；可选 `boxWidth`、`align`（center/left）、`lineHeight`、`fontStyle`、`fill`、`stroke`、`strokeWeight`、`letterSpacingPct`；可选 `--font EN=/path/NotoSans.ttf`。
+- 文本层自动换行（最多 3 行，来自 spec.textRules.maxLines）；折行宽度取 `maxWidth`（默认 frame 宽）与 `boxWidth`（文本框宽）中更窄的一个，文本框比 maxWidth 窄时按文本框折行；翻译里已有的 `\n` 是硬换行，超出行数时溢出合并到末行（不丢字）；可选 `boxWidth`、`align`（center/left）、`lineHeight`、`fontStyle`、`fill`、`stroke`、`strokeWeight`、`letterSpacingPct`；可选 `--font EN=/path/NotoSans.ttf`。
 - 输出 `manifest.json` + `preview-<CODE>.png`（`--contact-sheet` 生成 `contact-sheet.png`）。
 
 ### validate_outputs.py
@@ -160,7 +161,7 @@ python3 scripts/validate_outputs.py --spec task/deliverable-spec.json \
   --manifest task/out-local/manifest.json --out task/out-local/validate.json
 ```
 
-- 校验：语言齐全 / frame 同尺寸 / 不越界 / 无空层 / 图片 aspect / tight bbox 与 transform 一致 / 图层命名与 z 顺序 / text ≤ maxLines / text 与 lines 拼回一致（防丢字）/ 副标题底包含副标题文字 / 主标题宽度 ≤ `maxTitleWidth`（默认 2400，frame 坐标；按合同层名 `主标题` 精确匹配）。
+- 校验：语言齐全 / frame 同尺寸 / 不越界 / 无空层 / 图片 aspect / tight bbox 与 transform 一致 / 图层命名与 z 顺序 / text ≤ maxLines / text 与 lines 拼回一致（防丢字）/ 副标题底包含副标题文字 / 主标题宽度 ≤ `maxTitleWidth`（默认 2400，frame 坐标；按合同层名 `主标题` 精确匹配；显式写 `0` 按 0 校验，不回落 2400）。
 
 ### figma_build_component_set.py
 
@@ -178,6 +179,7 @@ python3 scripts/figma_build_component_set.py --spec task/deliverable-spec.json \
 
 - 流程：快照页面 → 建 12 个 frame（含子层）→ `createComponentFromNode` → `combineAsVariants` → 重命名 `语言=XX` → 按 nodeId 批量上传图片（自动裁 `crop`）→ 校验 `variantGroupProperties`。
 - 幂等：同 parent 下已有同名 COMPONENT_SET 时直接报错返回其 ID，不重复创建。
+- 字体回退：按 `font`/`fontStyle` 加载 → 同 family 的 Regular → Inter Regular，加载和写入共用同一对 family/style；`fill`/`stroke` 的 hex 颜色支持 3/4/8 位，非法值兜底为黑色（`#000000`），不会把 NaN 写进 Figma。
 
 ### figma_apply_glow.py
 

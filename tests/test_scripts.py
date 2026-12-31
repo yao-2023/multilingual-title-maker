@@ -216,6 +216,62 @@ class PromptBuilderTests(unittest.TestCase):
                 )
                 self.assertNotEqual(res.returncode, 0, bad)
 
+    def test_line_break_read_from_spec_and_cli_overrides(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            spec = {"languages": ["CN", "EN", "DE"],
+                    "lineBreak": {"EN": "Year in|Review", "DE": ["Jahr im", "Rückblick"]}}
+            (root / "spec.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+            trans = {"CN": {"title": "年度回顾"}, "EN": {"title": "Year in Review"},
+                     "DE": {"title": "Jahr im Rückblick"}}
+            (root / "t.json").write_text(json.dumps(trans, ensure_ascii=False), encoding="utf-8")
+            ref = root / "ref.png"
+            make_png(ref, (20, 10), lambda d: d.rectangle((2, 2, 18, 8), fill=(255, 255, 255, 255)))
+            res = run_script(
+                "mivo_prompt_builder.py",
+                "--spec", root / "spec.json",
+                "--translations", root / "t.json",
+                "--reference", ref,
+                "--out", root / "p.json",
+            )
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            data = json.loads((root / "p.json").read_text(encoding="utf-8"))
+            by_code = {i["code"]: i for i in data["items"]}
+            self.assertIn('Line 1 = "Year in"', by_code["EN"]["prompt"])
+            self.assertIn('Line 2 = "Review"', by_code["EN"]["prompt"])
+            self.assertIn('Line 1 = "Jahr im"', by_code["DE"]["prompt"])
+            self.assertIn('Line 2 = "Rückblick"', by_code["DE"]["prompt"])
+            # 命令行覆盖 spec
+            res = run_script(
+                "mivo_prompt_builder.py",
+                "--spec", root / "spec.json",
+                "--translations", root / "t.json",
+                "--reference", ref,
+                "--out", root / "p2.json",
+                "--line-break", "EN=Year|in Review",
+            )
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            data = json.loads((root / "p2.json").read_text(encoding="utf-8"))
+            prompt = {i["code"]: i for i in data["items"]}["EN"]["prompt"]
+            self.assertIn('Line 1 = "Year"', prompt)
+            self.assertIn('Line 2 = "in Review"', prompt)
+
+    def test_rejects_malformed_spec_line_break_and_mivo_block(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "t.json").write_text(json.dumps({"CN": {"title": "年度"}, "EN": {"title": "Year in Review"}}), encoding="utf-8")
+            ref = root / "ref.png"
+            make_png(ref, (20, 10), lambda d: d.rectangle((2, 2, 18, 8), fill=(255, 255, 255, 255)))
+            (root / "spec.json").write_text(json.dumps({"languages": ["EN"], "lineBreak": {"EN": "only one line"}}), encoding="utf-8")
+            res = run_script("mivo_prompt_builder.py", "--spec", root / "spec.json",
+                             "--translations", root / "t.json", "--reference", ref, "--out", root / "p.json")
+            self.assertNotEqual(res.returncode, 0)
+            (root / "spec.json").write_text(json.dumps({"languages": ["EN"], "mivo": "not-an-object"}), encoding="utf-8")
+            res = run_script("mivo_prompt_builder.py", "--spec", root / "spec.json",
+                             "--translations", root / "t.json", "--reference", ref, "--out", root / "p.json")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("mivo", res.stderr + res.stdout)
+
 
 class ComposeAndValidateTests(unittest.TestCase):
     def _fixture(self, root):
@@ -302,6 +358,48 @@ class ComposeAndValidateTests(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             report = json.loads((root / "val.json").read_text(encoding="utf-8"))
             self.assertFalse(report["ok"])
+
+    def test_validate_max_title_width_zero_is_respected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            spec_path = root / "spec.json"
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec["maxTitleWidth"] = 0
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            run_script("compose_frames.py", "--spec", spec_path, "--compose", root / "compose.json",
+                       "--out", root / "out", "--no-preview")
+            res = run_script("validate_outputs.py", "--spec", spec_path,
+                             "--manifest", root / "out" / "manifest.json", "--out", root / "val.json")
+            self.assertNotEqual(res.returncode, 0)
+            report = json.loads((root / "val.json").read_text(encoding="utf-8"))
+            self.assertFalse(report["ok"])
+            self.assertTrue(any("上限" in issue for issue in report["issues"]))
+
+    def test_box_width_narrower_than_max_width_wraps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            compose_path = root / "compose.json"
+            compose = json.loads(compose_path.read_text(encoding="utf-8"))
+            text_layer = compose["languages"]["EN"]["layers"][2]
+            text_layer.update({"maxWidth": 100, "boxWidth": 40})
+            compose_path.write_text(json.dumps(compose), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", compose_path,
+                             "--out", root / "out-box", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            boxed = json.loads((root / "out-box" / "manifest.json").read_text(encoding="utf-8"))
+            boxed_layer = boxed["languages"]["EN"]["layers"][2]
+            self.assertEqual(boxed_layer["width"], 40.0)
+            # 只有 maxWidth=100 时两行；boxWidth=40 更窄，必须折成三行
+            text_layer.pop("boxWidth")
+            compose_path.write_text(json.dumps(compose), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", compose_path,
+                             "--out", root / "out-max", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            wide = json.loads((root / "out-max" / "manifest.json").read_text(encoding="utf-8"))
+            wide_layer = wide["languages"]["EN"]["layers"][2]
+            self.assertGreater(boxed_layer["lineCount"], wide_layer["lineCount"])
 
     def test_text_options_and_explicit_newline(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -424,7 +522,16 @@ class FigmaBuildDryRunTests(unittest.TestCase):
             self.assertIn('"letterSpacingPct": 5', js)
             self.assertIn('"align": "center"', js)
             self.assertIn('"lineHeight": 14', js)
-            self.assertIn('style = "Regular"', js)
+            # 字体回退：加载与写入共用同一个 fontName 对象，避免用未加载字重
+            self.assertIn("let fontName = ", js)
+            self.assertIn("t.fontName = fontName", js)
+            self.assertIn('fontName = {family: fontName.family, style: "Regular"}', js)
+            self.assertIn('fontName = {family: "Inter", style: "Regular"}', js)
+            self.assertNotIn("t.fontName = {family", js)
+            # hex 颜色兜底：3/4/8 位与非法值都不再返回 NaN
+            self.assertIn("/^[0-9a-fA-F]{6}$/", js)
+            self.assertIn('s = "000000"', js)
+            self.assertIn("s.length === 8", js)
 
 
 

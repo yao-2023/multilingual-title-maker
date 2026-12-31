@@ -54,13 +54,20 @@ for (let i = 0; i < langs.length; i++) {
       const t = figma.createText();
       frame.appendChild(t);
       t.name = layer.name;
-      let family = layer.font || "Inter";
-      let style = layer.fontStyle || "Regular";
-      let loaded = false;
-      try { await figma.loadFontAsync({family: family, style: style}); loaded = true; } catch (e) {}
-      if (!loaded) { try { await figma.loadFontAsync({family: family, style: "Regular"}); loaded = true; style = "Regular"; } catch (e) {} }
-      if (!loaded) { try { await figma.loadFontAsync({family: "Inter", style: "Regular"}); family = "Inter"; loaded = true; style = "Regular"; } catch (e) {} }
-      if (loaded) t.fontName = {family: family, style: style};
+      let fontName = {family: layer.font || "Inter", style: layer.fontStyle || "Regular"};
+      const tryLoadFont = async (candidate) => {
+        try { await figma.loadFontAsync(candidate); return true; } catch (e) { return false; }
+      };
+      let loaded = await tryLoadFont(fontName);
+      if (!loaded) {
+        fontName = {family: fontName.family, style: "Regular"};
+        loaded = await tryLoadFont(fontName);
+      }
+      if (!loaded) {
+        fontName = {family: "Inter", style: "Regular"};
+        loaded = await tryLoadFont(fontName);
+      }
+      if (loaded) t.fontName = fontName;
       const lines = (layer.lines && layer.lines.length) ? layer.lines : [layer.text || ""];
       t.characters = lines.join(String.fromCharCode(10));
       t.fontSize = layer.fontSize || 32;
@@ -69,8 +76,11 @@ for (let i = 0; i < langs.length; i++) {
       if (layer.align === "center") t.textAlignHorizontal = "CENTER";
       if (layer.letterSpacingPct !== undefined && layer.letterSpacingPct !== null) t.letterSpacing = {unit: "PERCENT", value: layer.letterSpacingPct};
       const hexToRgb = (hex) => {
-        const s = String(hex).replace("#", "");
-        const n = parseInt(s.length === 3 ? s.split("").map(ch => ch + ch).join("") : s, 16);
+        let s = String(hex === null || hex === undefined ? "" : hex).trim().replace(/^#/, "");
+        if (s.length === 3 || s.length === 4) s = s.slice(0, 3).split("").map(ch => ch + ch).join("");
+        else if (s.length === 8) s = s.slice(0, 6);
+        if (!/^[0-9a-fA-F]{6}$/.test(s)) s = "000000";
+        const n = parseInt(s, 16);
         return {r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255};
       };
       if (layer.fill) t.fills = [{type: "SOLID", color: hexToRgb(layer.fill)}];

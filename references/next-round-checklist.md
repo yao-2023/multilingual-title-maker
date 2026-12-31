@@ -43,10 +43,10 @@
 - [ ] 已按 `references/cn-title-style-analysis.md` 分析本轮简中字形，`mivo.styleNotes` / `mivo.negatives` 已写入 `deliverable-spec.json`（未沿用上一轮字形词）
 - [ ] 已在独立任务目录开工，不覆盖源 PSD；中间产物与输出不写进 skill 目录
 
-## 下一轮可做的优化（2026-12-31 复核遗留建议，非阻断）
+## 复核遗留建议（2026-12-31，已在 0.1.7 全部落实）
 
-- `compose_frames.py`：`boxWidth` 比 `maxWidth` 小时，折行宽度仍用 `maxWidth`；可改为优先用 `boxWidth` 并补用例。
-- `mivo_prompt_builder.py`：支持从 `deliverable-spec.json` 的 `lineBreak` 自动读断点（目前只读 `--line-break`）；`mivo` 块非 dict 时给出友好报错。
-- `validate_outputs.py`：`maxTitleWidth` 用 `is None` 判断（显式写 0 不应回落 2400）。
-- `figma_build_component_set.py`：生成的 JS 里 `hexToRgb` 对 8 位/非法 hex 加兜底；dry-run 测试再断言回退后字体加载与写入用同一对 family/style。
-- `examples/annual-review-2026/RETROSPECTIVE.md` 里的旧计数（pitfalls 1–15 / 18 项测试）可在下次归档时对齐。
+- `compose_frames.py`：`boxWidth` 比 `maxWidth` 窄时按 `boxWidth` 折行（已改 + 用例）。
+- `mivo_prompt_builder.py`：自动读 `deliverable-spec.json` 的 `lineBreak`（命令行可覆盖）；`mivo` 块非对象时友好报错（已改 + 用例）。
+- `validate_outputs.py`：`maxTitleWidth` 用 `is None` 判断，显式写 0 不回落 2400（已改 + 用例）。
+- `figma_build_component_set.py`：字体回退加载/写入共用同一对 family/style；`hexToRgb` 对 3/4/8 位与非法 hex 兜底（已改 + dry-run 断言）。
+- `examples/annual-review-2026/RETROSPECTIVE.md` 旧计数已对齐（踩坑 1–19 条、42 项测试）。
