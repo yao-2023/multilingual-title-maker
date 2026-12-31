@@ -111,6 +111,26 @@ class CheckGeneratedTitleTests(unittest.TestCase):
             self.assertIn("safe_margin", failed)
             self.assertIn("edge_alpha", failed)
 
+    def test_background_residue_detected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            clean = root / "clean.png"
+            bad = root / "bad.png"
+            make_png(clean, (200, 100), lambda d: d.rectangle((40, 20, 160, 80), fill=(255, 255, 255, 255)))
+
+            def draw_bad(d):
+                d.rectangle((40, 20, 160, 80), fill=(254, 232, 207, 255))
+                d.rectangle((60, 30, 140, 70), fill=(255, 255, 255, 255))
+
+            make_png(bad, (200, 100), draw_bad)
+            res = run_script("check_generated_title.py", "--image", clean, "--out", root / "clean.json")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            res = run_script("check_generated_title.py", "--image", bad, "--out", root / "bad.json")
+            self.assertNotEqual(res.returncode, 0)
+            report = json.loads((root / "bad.json").read_text())
+            failed = {c["name"] for c in report["checks"] if not c["ok"]}
+            self.assertIn("background_residue", failed)
+
 
 class CliSmokeTests(unittest.TestCase):
     def test_help(self):
@@ -144,6 +164,57 @@ class PromptBuilderTests(unittest.TestCase):
             self.assertIn("Year in Review", prompt)
             self.assertIn("strictly copied", prompt)
             self.assertIn("brown stroke", prompt)
+            self.assertIn("letterform character", prompt)
+
+    def test_style_notes_negatives_and_mandatory_line_break(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            spec = {
+                "languages": ["CN", "EN"],
+                "mivo": {
+                    "styleNotes": "LETTERFORM: chubby rounded bouncy lettering",
+                    "negatives": ["Do not fill the gaps between letters with cream"],
+                },
+            }
+            (root / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+            trans = {"CN": {"title": "年度回顾"}, "EN": {"title": "Year in Review"}}
+            (root / "t.json").write_text(json.dumps(trans, ensure_ascii=False), encoding="utf-8")
+            ref = root / "ref.png"
+            make_png(ref, (20, 10), lambda d: d.rectangle((2, 2, 18, 8), fill=(255, 255, 255, 255)))
+            res = run_script(
+                "mivo_prompt_builder.py",
+                "--spec", root / "spec.json",
+                "--translations", root / "t.json",
+                "--reference", ref,
+                "--out", root / "p.json",
+                "--line-break", "EN=Year in|Review",
+            )
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            data = json.loads((root / "p.json").read_text(encoding="utf-8"))
+            prompt = data["items"][0]["prompt"]
+            self.assertIn("LINE LAYOUT (MANDATORY)", prompt)
+            self.assertIn('Line 1 = "Year in"', prompt)
+            self.assertIn('Line 2 = "Review"', prompt)
+            self.assertIn("chubby rounded bouncy lettering", prompt)
+            self.assertIn("fill the gaps between letters with cream", prompt)
+
+    def test_rejects_malformed_line_break(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "spec.json").write_text(json.dumps({"languages": ["CN", "EN"]}), encoding="utf-8")
+            (root / "t.json").write_text(json.dumps({"CN": {"title": "年度"}, "EN": {"title": "Year in Review"}}), encoding="utf-8")
+            ref = root / "ref.png"
+            make_png(ref, (20, 10), lambda d: d.rectangle((2, 2, 18, 8), fill=(255, 255, 255, 255)))
+            for bad in ("EN=A|B|C", "EN=A|", "EN=|B"):
+                res = run_script(
+                    "mivo_prompt_builder.py",
+                    "--spec", root / "spec.json",
+                    "--translations", root / "t.json",
+                    "--reference", ref,
+                    "--out", root / "p.json",
+                    "--line-break", bad,
+                )
+                self.assertNotEqual(res.returncode, 0, bad)
 
 
 class ComposeAndValidateTests(unittest.TestCase):
@@ -216,6 +287,106 @@ class ComposeAndValidateTests(unittest.TestCase):
             report = json.loads((root / "val.json").read_text(encoding="utf-8"))
             self.assertFalse(report["ok"])
 
+    def test_validate_catches_title_over_max_width(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            spec_path = root / "spec.json"
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec["maxTitleWidth"] = 50
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            run_script("compose_frames.py", "--spec", spec_path, "--compose", root / "compose.json",
+                       "--out", root / "out", "--no-preview")
+            res = run_script("validate_outputs.py", "--spec", spec_path,
+                             "--manifest", root / "out" / "manifest.json", "--out", root / "val.json")
+            self.assertNotEqual(res.returncode, 0)
+            report = json.loads((root / "val.json").read_text(encoding="utf-8"))
+            self.assertFalse(report["ok"])
+
+    def test_text_options_and_explicit_newline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            compose_path = root / "compose.json"
+            compose = json.loads(compose_path.read_text(encoding="utf-8"))
+            compose["languages"]["EN"]["layers"][2].update({
+                "text": "Hello\nWorld",
+                "boxWidth": 80,
+                "align": "center",
+                "lineHeight": 14,
+                "fontStyle": "Bold",
+            })
+            compose_path.write_text(json.dumps(compose), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", compose_path,
+                             "--out", root / "out", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            manifest = json.loads((root / "out" / "manifest.json").read_text(encoding="utf-8"))
+            layer = manifest["languages"]["EN"]["layers"][2]
+            self.assertEqual(layer["lines"], ["Hello", "World"])
+            self.assertEqual(layer["width"], 80.0)
+            self.assertEqual(layer["align"], "center")
+            self.assertEqual(layer["lineHeight"], 14.0)
+            self.assertEqual(layer["fontStyle"], "Bold")
+
+    def test_image_layer_custom_transform(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            compose_path = root / "compose.json"
+            compose = json.loads(compose_path.read_text(encoding="utf-8"))
+            compose["languages"]["EN"]["layers"][0]["transform"] = {
+                "scale": 2.0, "offsetX": 1.0, "offsetY": 2.0,
+            }
+            compose_path.write_text(json.dumps(compose), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", compose_path,
+                             "--out", root / "out", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            manifest = json.loads((root / "out" / "manifest.json").read_text(encoding="utf-8"))
+            deco = manifest["languages"]["EN"]["layers"][0]
+            self.assertAlmostEqual(deco["x"], 1.0 + 10.0 * 2.0, places=1)
+            self.assertAlmostEqual(deco["width"], 50.0 * 2.0, places=1)
+
+    def test_explicit_newline_overflow_keeps_all_copy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            compose_path = root / "compose.json"
+            compose = json.loads(compose_path.read_text(encoding="utf-8"))
+            compose["languages"]["EN"]["layers"][2].update({
+                "text": "Heartopia\nMidnight\nRadio\nLive",
+                "maxLines": 3,
+            })
+            compose_path.write_text(json.dumps(compose), encoding="utf-8")
+            res = run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", compose_path,
+                             "--out", root / "out", "--no-preview")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            manifest = json.loads((root / "out" / "manifest.json").read_text(encoding="utf-8"))
+            layer = manifest["languages"]["EN"]["layers"][2]
+            self.assertEqual(len(layer["lines"]), 3)
+            joined = "".join("".join(layer["lines"]).split())
+            self.assertEqual(joined, "HeartopiaMidnightRadioLive")
+            res = run_script("validate_outputs.py", "--spec", root / "spec.json",
+                             "--manifest", root / "out" / "manifest.json", "--out", root / "val.json")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+
+    def test_validate_catches_dropped_copy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            run_script("compose_frames.py", "--spec", root / "spec.json", "--compose", root / "compose.json",
+                       "--out", root / "out", "--no-preview")
+            mpath = root / "out" / "manifest.json"
+            manifest = json.loads(mpath.read_text(encoding="utf-8"))
+            text_layer = manifest["languages"]["EN"]["layers"][2]
+            text_layer["lines"] = text_layer["lines"][:-1]
+            text_layer["lineCount"] = len(text_layer["lines"])
+            mpath.write_text(json.dumps(manifest), encoding="utf-8")
+            res = run_script("validate_outputs.py", "--spec", root / "spec.json",
+                             "--manifest", mpath, "--out", root / "val.json")
+            self.assertNotEqual(res.returncode, 0)
+            report = json.loads((root / "val.json").read_text(encoding="utf-8"))
+            self.assertFalse(report["ok"])
+
 
 class FigmaBuildDryRunTests(unittest.TestCase):
     def test_dry_run_writes_js(self):
@@ -230,7 +401,10 @@ class FigmaBuildDryRunTests(unittest.TestCase):
                                                   "x": 0, "y": 0, "width": 100, "height": 50},
                                                  {"name": "副标题 / 文字", "type": "text", "text": "Hi",
                                                   "lines": ["Hi"], "font": "Inter", "fontSize": 12,
-                                                  "x": 0, "y": 60, "width": 40, "height": 14},
+                                                  "x": 0, "y": 60, "width": 40, "height": 14,
+                                                  "lineHeight": 14, "align": "center", "fontStyle": "Bold",
+                                                  "fill": "#FFFFFF", "stroke": "#000000", "strokeWeight": 2,
+                                                  "letterSpacingPct": 5},
                                              ]}}}
             (root / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
             (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -241,6 +415,16 @@ class FigmaBuildDryRunTests(unittest.TestCase):
             self.assertIn("combineAsVariants", js)
             self.assertIn("语言=", js)
             self.assertIn("createComponentFromNode", js)
+            self.assertIn("CENTER", js)
+            self.assertIn("lineHeight", js)
+            self.assertIn("Bold", js)
+            self.assertIn("OUTSIDE", js)
+            # data actually injected into the generated JS (not only template literals)
+            self.assertIn('"fontStyle": "Bold"', js)
+            self.assertIn('"letterSpacingPct": 5', js)
+            self.assertIn('"align": "center"', js)
+            self.assertIn('"lineHeight": 14', js)
+            self.assertIn('style = "Regular"', js)
 
 
 
@@ -353,6 +537,49 @@ class ScreenshotTests(unittest.TestCase):
                 report = json.loads((root / "shot.json").read_text(encoding="utf-8"))
                 self.assertTrue(report["ok"])
                 self.assertEqual(state["hits"], 3)
+        finally:
+            srv.close()
+
+    def test_screenshot_multi_content_json_with_note(self):
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                import io as _io
+                buf = _io.BytesIO()
+                Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(buf, format="PNG")
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.end_headers()
+                self.wfile.write(buf.getvalue())
+
+            def log_message(self, *a):
+                pass
+
+        srv = _FakeHTTPServer(H)
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                payload = json.dumps({"image_url": "http://127.0.0.1:%d/img.png" % srv.port, "width": 4, "height": 4})
+                for idx, order in enumerate(("note_first", "json_first")):
+                    helper = root / ("fake_figma_%d.py" % idx)
+                    if order == "note_first":
+                        items = "[{'type': 'text', 'text': 'screenshot ready'}, {'type': 'text', 'text': " + repr(payload) + "}]"
+                    else:
+                        items = "[{'type': 'text', 'text': " + repr(payload) + "}, {'type': 'text', 'text': 'screenshot ready'}]"
+                    code = (
+                        "def session_id(): return 'test-session'\n"
+                        "def call_tool(name, args):\n"
+                        "    return {'result': {'content': " + items + "}}\n"
+                    )
+                    helper.write_text(code, encoding="utf-8")
+                    out_png = root / ("shot-%d.png" % idx)
+                    out_json = root / ("shot-%d.json" % idx)
+                    res = run_script("screenshot.py", "--file-key", "K", "--helper", helper,
+                                     "--node", "1:1=" + str(out_png),
+                                     "--out", out_json, "--retries", "3", "--backoff", "0.01")
+                    self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+                    self.assertTrue(out_png.is_file())
+                    report = json.loads(out_json.read_text(encoding="utf-8"))
+                    self.assertTrue(report["ok"])
         finally:
             srv.close()
 
@@ -771,6 +998,27 @@ class CheckReportTests(unittest.TestCase):
             self.assertIn("扩展不是 0", md)
             self.assertIn("显示在透明区域后面", md)
             self.assertIn("需要处理", md)
+
+    def test_report_background_residue_conclusion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            report_path = root / "validation" / "check-en-v2.json"
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report["checks"].append({"name": "background_residue", "ok": True, "detail": "largest_cream_blob_ratio=0.010"})
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            res = run_script("check_report.py", "--workdir", root, "--out", root / "report.md")
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            md = (root / "report.md").read_text(encoding="utf-8")
+            self.assertIn("主标题背景干净", md)
+
+            report["ok"] = False
+            report["checks"][-1] = {"name": "background_residue", "ok": False, "detail": "largest_cream_blob_ratio=0.560"}
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            res = run_script("check_report.py", "--workdir", root, "--out", root / "report2.md")
+            self.assertNotEqual(res.returncode, 0)
+            md2 = (root / "report2.md").read_text(encoding="utf-8")
+            self.assertIn("背景不干净", md2)
 
     def test_refuses_to_write_into_skill_dir(self):
         with tempfile.TemporaryDirectory() as temp:

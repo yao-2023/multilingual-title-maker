@@ -40,7 +40,7 @@ git add -A && git commit -m "…" && git push origin main
 multilingual-title-maker/
 ├─ SKILL.md / README.md / CHANGELOG.md
 ├─ agents/                    # 触发词与展示信息
-├─ references/                # pitfalls / script-inventory / deliverable-spec / mivo 模板 / next-round-checklist
+├─ references/                # pitfalls / script-inventory / deliverable-spec / mivo 模板 / 简中字形分析 / next-round-checklist
 ├─ scripts/                   # 全部脚本（P0/P1/P2 + check_report）
 ├─ tests/                     # 单元测试与本地回归
 ├─ examples/
@@ -50,7 +50,7 @@ multilingual-title-maker/
 ```
 
 - 迁移时把对话 `task/` 的成品挑进 `examples/annual-review-2026/`；大文件整体挪到 `cache/annual-review-2026/` 并 gitignore（`cache/`），不进仓库。
-- 记录类进 git：`references/pitfalls.md`（16 条）+ `examples/annual-review-2026/RETROSPECTIVE.md`（本案例踩坑经过、评审结论与优化记录）。
+- 记录类进 git：`references/pitfalls.md`（19 条）+ `examples/annual-review-2026/RETROSPECTIVE.md`（本案例踩坑经过、评审结论与优化记录）。
 
 ## 踩坑记录（快速索引）
 
@@ -89,7 +89,7 @@ multilingual-title-maker/
 - 简中标题字 PSD（用户本次提供的新文件，不复用旧项目素材）
 - 多语言翻译（主标题 / 副标题 / 活动时间 / 日期）
 - 目标 Figma 页面链接（明确授权）与简中 frame 尺寸
-- PhotoCraft（PSD 拆层，不用 Photoshop）、Mivo（`banana3`）、Python 3 + Pillow + numpy
+- PhotoCraft（PSD 拆层，不用 Photoshop）、Mivo（`banana3`）、Python 3 + Pillow + numpy + scipy
 
 完整材料清单见 [`references/next-round-checklist.md`](references/next-round-checklist.md)（新 PSD + 新语言翻译 + 授权 Figma 链接，不复用旧项目素材）。
 
@@ -201,7 +201,7 @@ python3 scripts/check_report.py --workdir task
 ### 测试
 
 ```bash
-python3 -m unittest discover -s tests -v   # 28 项
+python3 -m unittest discover -s tests -v   # 38 项
 ```
 
 ## 测试案例
@@ -216,6 +216,7 @@ python3 -m unittest discover -s tests -v   # 28 项
 - `references/script-inventory.md` — 脚本清单（P0 / P1 / P2 + 用法示例）
 - `references/deliverable-spec.md` — 交付合同
 - `references/mivo-prompt-template.md` — Mivo 提示词模板
+- `references/cn-title-style-analysis.md` — 简中主标题字形分析流程（每轮必做）
 - `references/next-round-checklist.md` — 下一轮实战材料清单
 - `tests/test_scripts.py` — 脚本测试
 - `examples/annual-review-2026/` — 测试案例（年终数据 KV）

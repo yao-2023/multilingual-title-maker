@@ -7,7 +7,7 @@
 - 每条 2–4 行：症状 → 根因 → 处理/防回归；写清关键词，便于搜索。
 - 新坑先查重；同一根因合并到已有条目。
 - 已由脚本/校验自动拦截的坑标 `[已校验]`，只保留触发条件和入口。
-- 日志控制在约 80 行；超出时把稳定规则提升到 SKILL.md / reference / 校验脚本后从日志移除。
+- 日志控制在约 130 行；超出时把稳定规则提升到 SKILL.md / reference / 校验脚本后从日志移除。
 - 每次修复后：发现新坑或新边界追加/更新一条；没有新坑不写。
 
 ## 条目
@@ -107,3 +107,21 @@
 - 症状：换一个 PSD（不同发光颜色/强度/半径）时，直接照搬 `#FEFDD9` / 79% / 2.5，发光和简中对不上。
 - 根因：把单个案例的 PSD OuterGlow 数值当成通用规范。
 - 处理：每次都从**当前任务** PSD 的 OuterGlow 读 size / color / opacity，按 `radius = size × (titleRegion.width / assetCanvas.width)` 换算；spread 永远 0、`showShadowBehindNode=true`；`figma_apply_glow.py` 支持任意 3/6 位 hex、0–100% 不透明度、自定义跳过语言；`figma_audit.py --glow-json` 按同一份参数复核。详见 `references/deliverable-spec.md`「外发光」。
+
+### 17. Mivo 忽略「Allowed line break」仍然排单行
+
+- 症状：提示词里写了 `Allowed line break: A|B`，6 张里 5 张仍输出单行（宽高比 ~4.9–7）。
+- 根因：措辞让模型把断行当可选项。
+- 处理：改写成硬约束 `LINE LAYOUT (MANDATORY): EXACTLY TWO lines ... Do NOT render the whole phrase on one line.`；`mivo_prompt_builder.py --line-break A|B` 已默认输出这种硬约束；生成后看宽高比（两行约 2.5–4.2，单行约 4.6–7）快速判断。
+
+### 18. 两行主标题字缝被奶油色填满（背景残留） [已校验]
+
+- 症状：ID 两行版字缝里出现整片 #FEE8CF 奶油色，像带了一块底色；单行版没这个问题。
+- 根因：Mivo 把「light cream edge」画厚了 / 连成片，旧检查（edge/alpha/色差）都看不出来。
+- 处理：`check_generated_title.py` 新增 `background_residue` 闸（最大连片奶油色 / 字框面积 > 0.09 判废）；生成提示词里把「thin light-cream edge, do NOT thicken」写成硬约束；不合格重跑。
+
+### 19. 只写材质不写字形 → 拉丁字母不 Q 弹
+
+- 症状：中文参考是圆胖跳脱的手写风，换英文/拉丁字母后变成规矩的几何粗体；材质对，但「Q 弹感」没了。
+- 根因：提示词只写了材质/颜色/描边/高光，还写「same stroke width / same scale」；`No extra decorations` 把可爱小装饰也挡住了。
+- 处理：模板固定加一行「Match the reference's letterform character…」；**每轮先按 `references/cn-title-style-analysis.md` 分析本轮简中字形**，把本轮观察到的胖瘦/圆润度/倾斜/跳动写成 `mivo.styleNotes`（不要沿用上一轮的字形词）；复核时对照参考图看字形手感。

@@ -15,6 +15,7 @@
     "description": "《心动小镇》年终数据 KV 多语言标题字（12 语言组件母版）"
   },
   "frame": { "width": 592, "height": 348 },
+  "maxTitleWidth": 2400,
   "assetCanvas": { "width": 1531, "height": 412, "anchor": [1191, 895] },
   "titleRegion": { "x": 0, "y": 108.55, "width": 592, "height": 159.31 },
   "layers": [
@@ -45,6 +46,9 @@
 
 - `languages` 默认 12 个；顺序即组件集内变体顺序。
 - `frame` 尺寸必须 12 语言完全一致；以用户给的简中 frame 尺寸为准。
+- `maxTitleWidth`：主标题（艺术字）宽度硬上限（**Figma frame 坐标**：主标题层在 frame 里的落位宽度 `width`，默认 2400）。**无论 frame 多宽都不放宽**；`validate_outputs.py` 校验每个语言 `主标题` 宽度 ≤ 该值，超出即判失败。主标题用 `fit: "titleRegion"` 铺满时落位宽度 = `titleRegion.width`，所以 titleRegion 本身要 ≤ maxTitleWidth；用显式 `transform` 摆位时校验的是实际落位宽度。**注**：上面示例的 frame 只有 592 宽，2400 上限自然不触发；宽 frame 任务（如本轮真实任务 3840 宽）才实际生效。
+- **主标题分行**：单行落位宽度（同一 frame 坐标）> `maxTitleWidth × 0.85`（默认 2400→2040px）时改两行；只在该语言词间断、不拆词、优先语义分界、最短行 ≥ 全宽 25%；最多两行（仍 >2400 再考虑三行/缩字）；单字/无空格不硬断。断点通过 `mivo_prompt_builder.py --line-break CODE=A|B` 写进 Mivo 提示词（必须恰好两段非空），并把 `lineBreak` 记入任务配置（注：该字段仅作记录，builder 目前只从命令行 `--line-break` 读取）；生成后用宽高比粗判是否真的分两行（单行约 4.6–7，两行约 2.5–4.2）。
+- **`mivo` 块（可选，每轮推荐）**：`{"styleNotes": "字形+材质描述", "negatives": ["本轮不要的东西"]}`；`mivo_prompt_builder.py` 会自动带入。字形词须按 `references/cn-title-style-analysis.md` 从本轮简中分析得出，不要复用上一轮。
 - `assetCanvas` + `anchor`：源资产坐标（完整 PSD 画布）；`titleRegion`：源映射到 Figma 的主标题区。**三层坐标**（assetCanvas / titleRegion / frame）都在合同里写清，不要混用。
 - `layers`：每个语言的实际层按合同命名；可选层（如没有副标题底）要用 `optional` 标出，不凭空造空层。
 - 装饰层 `tightAlpha: true`：按自身 alpha bbox 紧裁；同一语言多个装饰共享 transform，不共享矩形。

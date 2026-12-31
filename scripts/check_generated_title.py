@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 
 def _load(path):
@@ -60,6 +61,10 @@ def main():
                         help="Alpha step (0-255) counted as discontinuity")
     parser.add_argument("--max-seam-run-frac", type=float, default=None,
                         help="Optional gate: max seam run / canvas dimension (e.g. 0.25)")
+    parser.add_argument("--max-cream-blob-ratio", type=float, default=0.09,
+                        help="Max area ratio of the largest connected cream-colored blob to bbox area (background residue gate)")
+    parser.add_argument("--disable-background-check", action="store_true",
+                        help="Skip the cream blob / background residue gate")
     parser.add_argument("--out", help="Write JSON report path")
     args = parser.parse_args()
 
@@ -138,6 +143,25 @@ def main():
     else:
         min_margin = None
 
+    cream_blob_ratio = None
+    if box is not None and not args.disable_background_check:
+        x0, y0, x1, y1 = box
+        sub = arr[y0:y1, x0:x1]
+        rgb = sub[:, :, :3]
+        sa = sub[:, :, 3]
+        cream = (sa > 128) & (rgb[:, :, 0] >= 235) & (rgb[:, :, 1] >= 205) & (rgb[:, :, 1] <= 245) & (rgb[:, :, 2] >= 170) & (rgb[:, :, 2] <= 232)
+        lab, nlab = ndimage.label(cream)
+        if nlab == 0:
+            cream_blob_ratio = 0.0
+        else:
+            sizes = np.bincount(lab.ravel())[1:]
+            cream_blob_ratio = float(sizes.max()) / float(cream.size)
+        add_check(
+            "background_residue",
+            cream_blob_ratio <= args.max_cream_blob_ratio,
+            f"largest_cream_blob_ratio={cream_blob_ratio:.3f} max={args.max_cream_blob_ratio}",
+        )
+
     aspect = W / float(H)
     if args.expected_aspect:
         rel = abs(aspect - args.expected_aspect) / args.expected_aspect
@@ -192,6 +216,7 @@ def main():
             "cols": seam_cols,
             "rows": seam_rows,
         },
+        "cream_blob_ratio": None if cream_blob_ratio is None else round(cream_blob_ratio, 4),
     }
 
     if args.reference:

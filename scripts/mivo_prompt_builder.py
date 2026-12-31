@@ -89,11 +89,16 @@ def build_prompt(code, copy_text, reference_name, canvas_w, canvas_h, safe_margi
     lines.append("COPY (must match exactly, character for character; do not add, drop or alter any character):")
     lines.append(copy_text)
     if line_break_hint:
-        lines.append("Allowed line break: " + line_break_hint)
+        if "|" in line_break_hint:
+            parts = [x.strip() for x in line_break_hint.split("|")]
+            lines.append('LINE LAYOUT (MANDATORY): render the title as EXACTLY TWO lines in this exact order: Line 1 = "' + parts[0] + '", Line 2 = "' + parts[1] + '". Do NOT render the whole phrase on one line.')
+        else:
+            lines.append("Allowed line break: " + line_break_hint)
     lines.append("")
     lines.append("STYLE HARD CONSTRAINTS:")
     lines.append("- Texture MUST be strictly copied from the reference image; do NOT redesign the material or texture.")
     lines.append("- Keep the same material, gradient, stroke layer count, stroke color and stroke width, bevel and highlights as the reference.")
+    lines.append("- Match the reference's letterform character, not only its material: same silhouette roundness, stroke thickness, corner softness, slant and bouncy rhythm; do NOT fall back to a generic geometric or default sans-serif letterform.")
     if style_notes:
         lines.append("- " + style_notes.strip())
     lines.append("")
@@ -126,6 +131,16 @@ def main():
     args = parser.parse_args()
 
     spec = json.loads(Path(args.spec).expanduser().read_text(encoding="utf-8"))
+    mivo_cfg = spec.get("mivo") or {}
+    spec_style_notes = mivo_cfg.get("styleNotes", "")
+    if spec_style_notes is not None and not isinstance(spec_style_notes, str):
+        raise SystemExit("mivo.styleNotes must be a string")
+    spec_negatives = mivo_cfg.get("negatives") or []
+    if not isinstance(spec_negatives, list) or any(not isinstance(x, str) for x in spec_negatives):
+        raise SystemExit("mivo.negatives must be a list of strings")
+    if not args.style_notes:
+        args.style_notes = spec_style_notes or ""
+    task_negatives = list(args.negative or []) + list(spec_negatives)
     translations = load_translations(args.translations)
     try:
         cw, ch = [int(v) for v in args.canvas.lower().split("x")]
@@ -148,7 +163,10 @@ def main():
         if "=" not in item:
             raise SystemExit("--line-break must be CODE=line1|line2")
         code, value = item.split("=", 1)
-        hints[code.strip().upper()] = value.strip()
+        parts = [p.strip() for p in value.split("|")]
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            raise SystemExit("--line-break must be CODE=line1|line2 (exactly two non-empty lines)")
+        hints[code.strip().upper()] = "|".join(parts)
 
     items = []
     missing = []
@@ -161,7 +179,7 @@ def main():
             missing.append(code)
             continue
         prompt = build_prompt(code, copy_text, reference.name, cw, ch, args.safe_margin_pct,
-                              args.style_notes, args.negative, hints.get(code))
+                              args.style_notes, task_negatives, hints.get(code))
         items.append({
             "code": code,
             "language": LANGUAGE_NAMES.get(code, code),

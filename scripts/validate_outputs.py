@@ -36,6 +36,7 @@ def main():
     frame = spec.get("frame") or {}
     frame_w, frame_h = float(frame["width"]), float(frame["height"])
     text_rules = spec.get("textRules") or {}
+    max_title_width = float(spec.get("maxTitleWidth") or 2400)
     max_lines = int(text_rules.get("maxLines", 3))
     spec_layers = spec.get("layers") or []
     layer_meta = {}
@@ -121,6 +122,8 @@ def main():
                 continue
             if x < -TOL or y < -TOL or x + w > frame_w + TOL or y + h > frame_h + TOL:
                 flag(f"{name}: out of frame ({x},{y},{w},{h}) frame {frame_w}x{frame_h}")
+            if name == "主标题" and w > max_title_width + 0.01:
+                flag(f"主标题宽度 {w:.1f} 超过上限 {max_title_width:g}px")
             kind = layer.get("type")
             meta = layer_meta.get(name, {})
             if kind == "image":
@@ -155,6 +158,11 @@ def main():
                     flag(f"{name}: {len(lines)} lines > maxLines {max_lines}")
                 if len(lines) == 0:
                     flag(f"{name}: no lines")
+                if lines:
+                    joined = "".join("".join(str(l) for l in lines).split())
+                    expected = "".join(text.split())
+                    if joined != expected:
+                        flag(f"{name}: lines 拼起来和 text 不一致（可能丢字/断行截断）")
 
         # subtitle plate contains text
         by_name = {l.get("name"): l for l in layers}

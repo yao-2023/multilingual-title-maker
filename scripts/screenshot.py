@@ -83,8 +83,24 @@ def main():
                     "fileKey": args.file_key, "nodeId": task["nodeId"],
                     "sessionId": session, "maxDimension": task["maxDimension"],
                 })
-            text = fc.content_text(res).strip()
-            meta = json.loads(text)
+            meta = None
+            content = None
+            if isinstance(res, dict):
+                result = res.get("result")
+                result_content = result.get("content") if isinstance(result, dict) else result
+                content = result_content or res.get("content")
+            for item in (content or []):
+                if isinstance(item, dict) and item.get("type") == "text":
+                    try:
+                        cand = json.loads(item.get("text", ""))
+                        if isinstance(cand, dict) and cand.get("image_url"):
+                            meta = cand
+                            break
+                    except Exception:
+                        continue
+            if meta is None:
+                text = fc.content_text(res).strip()
+                meta = json.loads(text)
             url = meta.get("image_url")
             if not url:
                 return {"ok": False, "nodeId": task["nodeId"], "out": task["out"], "error": "no image_url"}

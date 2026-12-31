@@ -62,11 +62,7 @@ def _split_candidates(text):
     return [i for i in range(1, len(text))]
 
 
-def wrap_text(text, font_size, max_width, max_lines=3, font=None):
-    """Greedy wrap: 1 line if it fits, else 2 lines, else up to max_lines (3)."""
-    text = text.strip()
-    if not text:
-        return [""]
+def _wrap_single(text, font_size, max_width, font):
     if _measure(text, font_size, font) <= max_width:
         return [text]
     words = text.split(" ")
@@ -94,13 +90,33 @@ def wrap_text(text, font_size, max_width, max_lines=3, font=None):
                 cur = cand
         if cur:
             lines.append(cur)
+    return lines
+
+
+def wrap_text(text, font_size, max_width, max_lines=3, font=None):
+    """Greedy wrap: 1 line if it fits, else 2 lines, else up to max_lines (3).
+    Explicit newlines from the translation are preserved as hard breaks."""
+    text = text.strip()
+    if not text:
+        return [""]
+    explicit = [seg.strip() for seg in text.splitlines() if seg.strip()]
+    if len(explicit) > 1:
+        lines = []
+        for seg in explicit:
+            lines.extend(_wrap_single(seg, font_size, max_width, font))
+        if len(lines) <= max_lines:
+            return lines
+        # merge overflow lines into the last allowed line (never drop copy)
+        head = lines[:max_lines - 1]
+        tail = " ".join(lines[max_lines - 1:]).strip().replace("  ", " ")
+        return head + [tail]
+    lines = _wrap_single(text, font_size, max_width, font)
     if len(lines) <= max_lines:
         return lines
     # merge overflow lines into the last allowed line
     head = lines[:max_lines - 1]
     tail = " ".join(lines[max_lines - 1:]).strip()
-    if any(" " in tail for _ in [0]):
-        tail = tail.replace("  ", " ")
+    tail = tail.replace("  ", " ")
     return head + [tail]
 
 
@@ -190,10 +206,14 @@ def main():
                     crop = alpha_bbox
                     if crop is None:
                         raise SystemExit(f"{code}/{name}: empty image (no alpha)")
-                    x = offset_x + crop[0] * scale
-                    y = offset_y + crop[1] * scale
-                    w = (crop[2] - crop[0]) * scale
-                    h = (crop[3] - crop[1]) * scale
+                    lt = layer.get("transform") or {}
+                    lscale = float(lt.get("scale", scale))
+                    loffx = float(lt.get("offsetX", offset_x))
+                    loffy = float(lt.get("offsetY", offset_y))
+                    x = loffx + crop[0] * lscale
+                    y = loffy + crop[1] * lscale
+                    w = (crop[2] - crop[0]) * lscale
+                    h = (crop[3] - crop[1]) * lscale
                 entry = {
                     "name": name,
                     "type": "image",
@@ -216,11 +236,13 @@ def main():
                 measure_font = _load_font(font_path, font_size) if font_path else None
                 lines = wrap_text(text, font_size, max_width, max_lines, measure_font)
                 width = max(_measure(line, font_size, measure_font) for line in lines) if lines else 0
+                if layer.get("boxWidth"):
+                    width = float(layer["boxWidth"])
                 line_height = float(layer.get("lineHeight") or font_size * 1.2)
                 height = line_height * len(lines)
                 x = float(layer.get("x", (frame_w - width) / 2.0))
                 y = float(layer.get("y", 0))
-                layers_out.append({
+                text_entry = {
                     "name": name,
                     "type": "text",
                     "text": text,
@@ -229,9 +251,14 @@ def main():
                     "font": layer.get("font") or (text_rules.get("fonts") or {}).get(code, ""),
                     "fontSize": _r2(font_size),
                     "lineHeight": _r2(line_height),
+                    "align": layer.get("align", "left"),
                     "x": _r2(x), "y": _r2(y),
                     "width": _r2(width), "height": _r2(height),
-                })
+                }
+                for opt_key in ("fontStyle", "fill", "stroke", "strokeWeight", "letterSpacingPct"):
+                    if layer.get(opt_key) is not None:
+                        text_entry[opt_key] = layer[opt_key]
+                layers_out.append(text_entry)
             else:
                 raise SystemExit(f"{code}/{name}: unknown layer type {kind!r}")
 
@@ -257,7 +284,11 @@ def main():
                     ly = int(round(layer["y"] * ps))
                     lh = int(round(layer["lineHeight"] * ps))
                     for i, line in enumerate(layer["lines"]):
-                        draw.text((int(round(layer["x"] * ps)), ly + i * lh), line, font=pfont, fill=(255, 255, 255, 255))
+                        lx = layer["x"]
+                        if layer.get("align") == "center":
+                            lw = _measure(line, layer["fontSize"], pfont) / max(ps, 1e-6)
+                            lx = lx + (layer["width"] - lw) / 2.0
+                        draw.text((int(round(lx * ps)), ly + i * lh), line, font=pfont, fill=(255, 255, 255, 255))
             pfile = out_dir / ("preview-" + code + ".png")
             canvas.convert("RGB").save(pfile)
             previews.append((code, pfile))

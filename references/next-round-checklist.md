@@ -22,6 +22,7 @@
 | 9 | **主标题是否要求可改字** | 默认 Mivo 主标题是位图，不可编辑；只有副标题/活动时间/日期是 Figma 可编辑 TEXT。要改字请提前说，方案不同 |
 | 10 | **参考图 / 旧稿（可选）** | 如需对照简中观感，可给简中参考截图或旧稿；只读参考，不作为可复用素材写进新稿 |
 | 11 | **拆层说明（可选）** | PSD 里装饰层（线谱、音符星点、顶部声波等）的图层路径或名称，或让 `inspect_psd.py` 先找；副标题底、日期底是否存在 |
+| 12 | **主标题宽度上限 / 分行偏好（可选）** | 默认主标题硬上限 2400px（frame 坐标）、单行宽 > 2040px 按语义改两行；本轮若有不同上限或指定断点，一并给出（写进 `deliverable-spec.json` 的 `maxTitleWidth` / `lineBreak`） |
 
 ## 明确不要复用的东西
 
@@ -38,4 +39,14 @@
 - [ ] frame 尺寸 / 主标题区尺寸已确认（或给出换算依据）
 - [ ] 语言列表与顺序已确认
 - [ ] 外发光参数 / 字体 / 任务级负向约束 / 主标题是否可编辑 已确认
+- [ ] 主标题宽度上限 / 分行偏好已确认（默认 2400 / 2040）
+- [ ] 已按 `references/cn-title-style-analysis.md` 分析本轮简中字形，`mivo.styleNotes` / `mivo.negatives` 已写入 `deliverable-spec.json`（未沿用上一轮字形词）
 - [ ] 已在独立任务目录开工，不覆盖源 PSD；中间产物与输出不写进 skill 目录
+
+## 下一轮可做的优化（2026-12-31 复核遗留建议，非阻断）
+
+- `compose_frames.py`：`boxWidth` 比 `maxWidth` 小时，折行宽度仍用 `maxWidth`；可改为优先用 `boxWidth` 并补用例。
+- `mivo_prompt_builder.py`：支持从 `deliverable-spec.json` 的 `lineBreak` 自动读断点（目前只读 `--line-break`）；`mivo` 块非 dict 时给出友好报错。
+- `validate_outputs.py`：`maxTitleWidth` 用 `is None` 判断（显式写 0 不应回落 2400）。
+- `figma_build_component_set.py`：生成的 JS 里 `hexToRgb` 对 8 位/非法 hex 加兜底；dry-run 测试再断言回退后字体加载与写入用同一对 family/style。
+- `examples/annual-review-2026/RETROSPECTIVE.md` 里的旧计数（pitfalls 1–15 / 18 项测试）可在下次归档时对齐。

@@ -55,14 +55,30 @@ for (let i = 0; i < langs.length; i++) {
       frame.appendChild(t);
       t.name = layer.name;
       let family = layer.font || "Inter";
+      let style = layer.fontStyle || "Regular";
       let loaded = false;
-      try { await figma.loadFontAsync({family: family, style: "Regular"}); loaded = true; } catch (e) {}
-      if (!loaded) { try { await figma.loadFontAsync({family: "Inter", style: "Regular"}); family = "Inter"; loaded = true; } catch (e) {} }
-      if (loaded) t.fontName = {family: family, style: "Regular"};
+      try { await figma.loadFontAsync({family: family, style: style}); loaded = true; } catch (e) {}
+      if (!loaded) { try { await figma.loadFontAsync({family: family, style: "Regular"}); loaded = true; style = "Regular"; } catch (e) {} }
+      if (!loaded) { try { await figma.loadFontAsync({family: "Inter", style: "Regular"}); family = "Inter"; loaded = true; style = "Regular"; } catch (e) {} }
+      if (loaded) t.fontName = {family: family, style: style};
       const lines = (layer.lines && layer.lines.length) ? layer.lines : [layer.text || ""];
       t.characters = lines.join(String.fromCharCode(10));
       t.fontSize = layer.fontSize || 32;
       t.textAutoResize = "NONE";
+      if (layer.lineHeight) t.lineHeight = {unit: "PIXELS", value: layer.lineHeight};
+      if (layer.align === "center") t.textAlignHorizontal = "CENTER";
+      if (layer.letterSpacingPct !== undefined && layer.letterSpacingPct !== null) t.letterSpacing = {unit: "PERCENT", value: layer.letterSpacingPct};
+      const hexToRgb = (hex) => {
+        const s = String(hex).replace("#", "");
+        const n = parseInt(s.length === 3 ? s.split("").map(ch => ch + ch).join("") : s, 16);
+        return {r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255};
+      };
+      if (layer.fill) t.fills = [{type: "SOLID", color: hexToRgb(layer.fill)}];
+      if (layer.stroke) {
+        t.strokes = [{type: "SOLID", color: hexToRgb(layer.stroke)}];
+        t.strokeWeight = layer.strokeWeight || 1;
+        t.strokeAlign = "OUTSIDE";
+      }
       t.resize(layer.width, layer.height);
       t.x = layer.x;
       t.y = layer.y;
@@ -123,6 +139,11 @@ def build_langs(spec, manifest):
                 item["lines"] = layer.get("lines", [])
                 item["font"] = layer.get("font", "")
                 item["fontSize"] = layer.get("fontSize", 32)
+                item["lineHeight"] = layer.get("lineHeight")
+                item["align"] = layer.get("align", "left")
+                for opt_key in ("fontStyle", "fill", "stroke", "strokeWeight", "letterSpacingPct"):
+                    if layer.get(opt_key) is not None:
+                        item[opt_key] = layer[opt_key]
             layers.append(item)
         out.append({"code": code, "layers": layers})
     return out

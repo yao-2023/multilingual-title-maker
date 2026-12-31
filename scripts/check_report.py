@@ -203,6 +203,8 @@ def summarize_generated(reports):
     problems = []
     min_margin = None
     color_pairs = []
+    bg_checked = 0
+    bg_problem = False
     for path, report in reports:
         if not isinstance(report, dict):
             continue
@@ -233,6 +235,11 @@ def summarize_generated(reports):
             color_pairs.append((label, ref.get("color_diff"), checks["color_diff"].get("ok")))
             if not checks["color_diff"].get("ok", True):
                 problems.append(f"{label}：颜色和简中差得比较多（色差 {ref.get('color_diff')}）")
+        if "background_residue" in checks:
+            bg_checked += 1
+            if not checks["background_residue"].get("ok", True):
+                bg_problem = True
+                problems.append(f"{label}：背景不干净，字缝里有多余奶油色底")
         if "seams" in checks and not checks["seams"].get("ok", True):
             problems.append(f"{label}：有长直线接缝，可能是拼图痕迹")
         if "aspect" in checks and not checks["aspect"].get("ok", True):
@@ -241,7 +248,9 @@ def summarize_generated(reports):
     if not problems:
         items.append(_item(True, f"主标题边缘没有白边/切边（{len(names)} 张生成图：{'、'.join(names)}）", "generated"))
     else:
-        items.append(_item(False, "生成的主标题有切边/留边问题（见下方）", "generated", "; ".join(problems)))
+        items.append(_item(False, "生成的主标题有质量问题（切边/留边/背景残留，见下方）", "generated", "; ".join(problems)))
+    if bg_checked and not bg_problem:
+        items.append(_item(True, f"主标题背景干净，没有多余底色（{bg_checked} 张）", "generated"))
     if min_margin is not None:
         items.append(_item(True, f"主标题四周留了安全边距（最小 {min_margin}%）", "generated"))
     good_colors = [c for c in color_pairs if c[2] and c[1] is not None]

@@ -48,6 +48,8 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 - **源资产画布**：主标题、装饰都从**完整 PSD 画布**按锚点渲染（如 1531×412，锚点 (1191,895)），不从 tight-bbox 裁片再拼、不再缩放。
 - **Figma 主标题区**：源 1531×412 → 592×159.31（x=0, y=108.55）。
 - **组件 frame**：592×348；12 个变体完全一致。
+- **主标题（艺术字）宽度硬上限**：**≤ 2400px**（Figma frame 坐标，即主标题层在 frame 里的落位宽度 `width`），**无论 frame 多宽**（frame 更宽也不放宽）；`deliverable-spec.json` 用 `maxTitleWidth`（默认 2400）记录，`validate_outputs.py` 校验。放不下要先缩字或按规则换行，不能超 2400。注意：主标题若用 `fit: "titleRegion"` 铺满，落位宽度 = titleRegion.width，需保证 titleRegion 本身 ≤ 2400（超了会被校验拦）；用显式 `transform` 摆位时，校验的就是实际落位宽度（本轮真实任务 frame 3840 宽，2400 可达）。
+- **主标题分行规则**：单行落位宽度（同一 frame 坐标）> `maxTitleWidth × 0.85`（2400 → **2040px**）时排两行；≤ 阈值保持单行。只在该语言的自然词间断开（不拆词），优先语义完整的分界（名词短语 / 介词短语），两行最短一行 ≥ 全宽 25%；最多两行（两行仍 > 2400 才三行或缩字）。单个词 / 无空格（德语复合词、泰语、日语）不硬断。生成时用 `mivo_prompt_builder.py --line-break "CODE=第一行|第二行"` 传断点（两行必须非空，否则报错）；每语言断点记进 `deliverable-spec.json`。生成后用宽高比粗判是否真的分了两行（单行约 4.6–7，两行约 2.5–4.2），单行宽超阈值就重跑两行版。
 - **每语言唯一 transform**：`scale = 主标题区宽 / 源宽`，`offset = (0, 108.55)`（按任务配置）；每个装饰层用**自身 alpha bbox × transform** 得到 Figma 矩形。共享的是 transform，不是矩形。
 - 图片矩形宽高比必须与图片宽高比一致（或统一 `scaleMode` 且严格等比），避免 FILL 裁切；源资产四周留 ≥2px 透明 padding 或做边界 alpha 断言。
 - 同一语言的多个装饰必须由同一 transform 计算，避免相对偏移。
@@ -67,8 +69,11 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 开工先写 `deliverable-spec.json`（见 `references/deliverable-spec.md`）：语言列表、COMPONENT_SET 名与变体属性、frame 尺寸、主标题区、图层名/顺序/类型、字体/字号/行高、质检项。写 Figma 前后都按合同校验。
 
 ## 规范四：Mivo 生成
+**开工先做简中字形分析（每轮必做）**：按 `references/cn-title-style-analysis.md` 的 10 维表观察本轮简中主标题 → 写 `deliverable-spec.json` 的 `mivo.styleNotes` / `mivo.negatives` → 先出 1 张小样对照参考图验证，通过后再铺全语言。**不要沿用上一轮的字形词**（如上一轮的「Q 弹」）。
 
 见 `references/mivo-prompt-template.md`：提示词硬约束（“纹理照抄参考图”等）+ 完整样式参考图（仅关闭 Outer Glow、不裁边）+ 任务级负向约束；生成后必须做 copy / edge / style 校验 + 人工逐字核对。模板里禁止把任务级负向约束（如“不要额外棕色描边”）写死成通用规则。
+
+**字形手感（必写）**：提示词不能只写材质/颜色/描边——必须按参考图写清字形（胖瘦、圆润度、笔画粗细、倾斜、上下跳动节奏），并写「不要退回标准几何体/默认无衬线体」。每个任务的字形词写进 `deliverable-spec.json` 的 `mivo.styleNotes` / `mivo.negatives`，由 `mivo_prompt_builder.py` 自动带入；生成后按「字形手感是否与参考一致」复核，不一致就重跑。
 
 ## 规范五：外发光还原（Figma 投影）
 
@@ -100,6 +105,8 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 
 - 装饰/主标题 CN 对照通过（无缺描边/缺线/切边/移位）
 - 标题切边校验通过（四边/四角 alpha=0，安全边距 ≥3–5%）
+- 字形手感复核通过（与参考图头对头比：胖瘦、圆润度、笔画粗细、倾斜/上下跳动感一致；不得退化成标准几何体/默认无衬线）
+- 背景残留校验通过（主标题背景/字缝必须透明；最大连片奶油色 ≤ 字框 9%；`check_generated_title.py` 的 `background_residue`）
 - 命名 / 尺寸 / 合同校验通过
 - 组件集变体正确（12 变体、属性 `语言`、同尺寸、无重复组件集）
 - 写后跨页 audit 通过（含外发光复核：非 CN 变体主标题为 DROP_SHADOW，spread=0、showShadowBehindNode=true，半径/颜色/透明度符合换算参数）
@@ -120,5 +127,6 @@ description: "触发词：制作多语言标题字。当用户消息包含“制
 - `references/script-inventory.md` — 脚本清单（P0 / P1 / P2）
 - `references/deliverable-spec.md` — 交付合同 `deliverable-spec.json`
 - `references/mivo-prompt-template.md` — Mivo 主标题提示词模板
+- `references/cn-title-style-analysis.md` — 简中主标题字形分析流程（每轮必做，先于 Mivo 生成）
 - `references/next-round-checklist.md` — 下一轮实战开工前要用户提供的材料清单
 
